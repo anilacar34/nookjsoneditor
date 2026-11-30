@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>nookjson</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="/logo.svg" alt="" width="26" height="26" />
+          <span class="brand-text">nook<span class="brand-text-dim">json</span></span>
+          <button id="toggle-sidebar-btn" type="button" class="icon-btn brand-toggle" data-icon="sidebar"
+            title="Show/hide sidebar (Ctrl+B)" data-i18n-title="toolbar.toggleSidebar"></button>
+        </div>
+
+        <div class="sidebar-body">
+          <div class="sidebar-search">
+            <div class="search-box">
+              <span class="search-icon" data-icon="search"></span>
+              <input id="search" type="search" placeholder="Search..." data-i18n-placeholder="search.placeholder" />
+              <button id="advanced-search-btn" type="button" class="icon-btn search-scope-btn" data-icon="sliders"
+                title="Search in…" data-i18n-title="search.advanced"></button>
+            </div>
+            <div id="advanced-search" class="search-scope hidden">
+              <span class="search-scope-label" data-i18n="search.scope">Search in</span>
+              <label class="scope-pill"><input type="checkbox" id="search-field-name" checked /><span data-i18n="search.fieldName">Name</span></label>
+              <label class="scope-pill"><input type="checkbox" id="search-field-folder" checked /><span data-i18n="search.fieldFolder">Folder</span></label>
+              <label class="scope-pill"><input type="checkbox" id="search-field-tag" checked /><span data-i18n="search.fieldTag">Tag</span></label>
+            </div>
+            <div id="active-filters" class="active-filters hidden"></div>
+          </div>
+
+          <div class="sidebar-filters">
+            <section class="side-section" data-section="folders">
+              <header class="side-section-header">
+                <button type="button" class="side-section-toggle">
+                  <span class="chev" data-icon="chevron"></span>
+                  <span class="side-section-title" data-i18n="sidebar.folders">Folders</span>
+                  <span id="folder-active-count" class="side-section-badge hidden"></span>
+                </button>
+                <button id="clear-folders-btn" type="button" class="clear-link hidden" data-i18n="common.clear">Clear</button>
+              </header>
+              <div class="side-section-body">
+                <div id="folder-list" class="folder-list"></div>
+              </div>
+            </section>
+
+            <section class="side-section" data-section="tags">
+              <header class="side-section-header">
+                <button type="button" class="side-section-toggle">
+                  <span class="chev" data-icon="chevron"></span>
+                  <span class="side-section-title" data-i18n="sidebar.tags">Tags</span>
+                  <span id="tag-active-count" class="side-section-badge hidden"></span>
+                </button>
+                <button id="clear-tags-btn" type="button" class="clear-link hidden" data-i18n="common.clear">Clear</button>
+              </header>
+              <div class="side-section-body">
+                <div id="tag-list" class="tag-list"></div>
+              </div>
+            </section>
+          </div>
+
+          <section class="side-section files-section" data-section="files">
+            <header class="side-section-header">
+              <button type="button" class="side-section-toggle">
+                <span class="chev" data-icon="chevron"></span>
+                <span class="side-section-title" data-i18n="sidebar.files">Files</span>
+                <span id="file-count" class="side-section-count"></span>
+              </button>
+              <div class="list-header-actions">
+                <button id="sort-btn" type="button" class="icon-btn" data-icon="sort" title="Sort" data-i18n-title="sort.title"></button>
+                <button id="details-toggle-btn" type="button" class="icon-btn toggle" data-icon="details"
+                  title="Show details" data-i18n-title="sidebar.details"></button>
+                <button id="select-mode-btn" type="button" class="icon-btn toggle" data-icon="selectBox"
+                  title="Select several" data-i18n-title="sidebar.selectMode"></button>
+              </div>
+            </header>
+            <ul id="doc-list" class="doc-list"></ul>
+          </section>
+
+          <div id="selection-bar" class="selection-bar hidden">
+            <div class="selection-bar-row">
+              <span id="selection-count"></span>
+              <button id="clear-selection-btn" type="button" class="btn btn-ghost btn-sm" data-i18n="selection.cancel">Cancel</button>
+              <button id="open-new-window-btn" type="button" class="btn btn-primary btn-sm" data-i18n="selection.openNewGroup">Open in new group</button>
+            </div>
+            <div id="selection-open-list" class="selection-open-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="editor-pane">
+        <div id="group-tabs" class="group-tabs"></div>
+        <div class="panes-toolbar">
+          <div class="toolbar-left">
+            <button id="add-pane-btn" type="button" class="btn">
+              <span data-icon="columnsPlus"></span><span data-i18n="toolbar.addPane">Add editor</span>
+            </button>
+            <div id="remove-pane-group" class="btn-split">
+              <button id="remove-pane-btn" type="button" class="btn">
+                <span data-icon="columnsMinus"></span><span data-i18n="toolbar.removePane">Remove editor</span>
+              </button>
+              <button id="remove-pane-menu-btn" type="button" class="btn btn-caret" data-icon="caretDown"
+                title="Select editors to remove" data-i18n-title="toolbar.removePaneMenu"></button>
+            </div>
+            <span class="toolbar-sep"></span>
+            <button id="compare-btn" type="button" class="btn">
+              <span data-icon="compare"></span><span data-i18n="toolbar.compare">Compare</span>
+            </button>
+          </div>
+          <div class="toolbar-right">
+            <div class="theme-picker-wrap">
+              <button id="theme-btn" type="button" class="btn" title="Theme" data-i18n-title="toolbar.theme">
+                <span class="theme-swatch-dot"></span><span id="theme-btn-label"></span>
+              </button>
+            </div>
+            <button id="lang-toggle-btn" type="button" class="btn" title="Switch language" data-i18n-title="toolbar.langToggle">
+              <span data-icon="globe"></span><span id="lang-label">TR</span>
+            </button>
+          </div>
+        </div>
+        <div id="panes-container" class="panes-stack"></div>
+      </main>
+    </div>
+
+    <div id="preview-modal" class="modal-backdrop hidden">
+      <div class="modal">
+        <div class="modal-header">
+          <span data-i18n="modal.title">Preview / Edit</span>
+          <button id="preview-close-btn" type="button" class="icon-btn modal-close" data-icon="close"></button>
+        </div>
+        <div class="pane-meta modal-meta">
+          <input id="preview-name" placeholder="Name" data-i18n-placeholder="field.namePlaceholder" />
+          <input id="preview-folder" placeholder="Folder" data-i18n-placeholder="field.folderPlaceholder" />
+          <input id="preview-tags" placeholder="Tags (comma-separated)" data-i18n-placeholder="field.tagsPlaceholder" />
+          <button id="preview-save-btn" class="btn btn-primary" type="button" data-i18n="common.save">Save</button>
+          <span id="preview-status" class="status"></span>
+        </div>
+        <div id="preview-editor" class="modal-editor"></div>
+      </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+    <script type="module" src="/import-export.js"></script>
+  </body>
+</html>
