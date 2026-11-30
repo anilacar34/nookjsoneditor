@@ -1,0 +1,2177 @@
+* {
+  box-sizing: border-box;
+}
+
+/* ------------------------------------------------------------------------
+   Theme tokens
+   themes.js writes the base palette (bg, surface, border, text, muted,
+   accent, success, danger, syntax colours) inline on <html>. The fallbacks
+   here are the Paper theme, for the moment before the module runs.
+   Everything below the base is mixed from it, so all themes share one set
+   of rules.
+   ------------------------------------------------------------------------ */
+:root {
+  --color-bg: #ffffff;
+  --color-bg-secondary: #f5f6f8;
+  --color-border: #e2e5ea;
+  --color-text: #1c2026;
+  --color-text-muted: #646c78;
+  --color-accent: #2f6fde;
+  --color-accent-text: #ffffff;
+  --color-success: #1f8a4c;
+  --color-danger: #d1343f;
+  --syntax-key: #2a5bb8;
+  --syntax-string: #a1461f;
+  --syntax-number: #0f7b6c;
+  --syntax-boolean: #7c3aed;
+
+  --color-border-subtle: color-mix(in srgb, var(--color-border) 55%, var(--color-bg));
+  --color-text-secondary: color-mix(in srgb, var(--color-text) 62%, var(--color-text-muted));
+  --color-text-faint: color-mix(in srgb, var(--color-text-muted) 72%, var(--color-bg));
+  --color-hover-bg: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --color-hover-bg-strong: color-mix(in srgb, var(--color-text) 11%, transparent);
+  --color-raised: color-mix(in srgb, var(--color-text) 4%, var(--color-bg));
+  --color-active-bg: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-accent-hover: color-mix(in srgb, var(--color-accent) 86%, var(--color-text));
+  --color-success-hover: color-mix(in srgb, var(--color-success) 85%, #000);
+  --color-danger-hover: color-mix(in srgb, var(--color-danger) 85%, #000);
+  --color-danger-soft: color-mix(in srgb, var(--color-danger) 12%, transparent);
+  --color-folder-badge-bg: color-mix(in srgb, var(--color-accent) 13%, transparent);
+  --color-folder-badge-text: color-mix(in srgb, var(--color-accent) 80%, var(--color-text));
+  --color-tag-badge-bg: color-mix(in srgb, var(--syntax-boolean) 13%, transparent);
+  --color-tag-badge-text: color-mix(in srgb, var(--syntax-boolean) 80%, var(--color-text));
+  --color-focus-ring: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --color-modal-overlay: rgba(10, 12, 16, 0.45);
+  --color-shadow: rgba(20, 24, 32, 0.12);
+  --color-shadow-strong: rgba(20, 24, 32, 0.22);
+
+  --radius: 8px;
+  --radius-sm: 6px;
+  --font-ui: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* --- vanilla-jsoneditor, mapped onto the palette ---------------------- */
+  --jse-font-family: var(--font-ui);
+  --jse-font-family-mono: var(--font-mono);
+  --jse-theme-color: var(--color-bg-secondary);
+  --jse-theme-color-highlight: var(--color-hover-bg-strong);
+  --jse-menu-color: var(--color-text-secondary);
+  --jse-background-color: var(--color-bg);
+  --jse-text-color: var(--color-text);
+  --jse-text-color-inverse: var(--color-text-muted);
+  --jse-main-border: none;
+  --jse-modal-background: var(--color-bg-secondary);
+  --jse-modal-overlay-background: var(--color-modal-overlay);
+  --jse-modal-code-background: var(--color-bg);
+  --jse-tooltip-color: var(--color-text);
+  --jse-tooltip-background: var(--color-raised);
+  --jse-tooltip-border: 1px solid var(--color-border);
+  --jse-tooltip-action-button-color: inherit;
+  --jse-tooltip-action-button-background: var(--color-hover-bg-strong);
+  --jse-panel-background: var(--color-bg-secondary);
+  --jse-panel-background-border: 1px solid var(--color-border-subtle);
+  --jse-panel-color: var(--color-text-faint);
+  --jse-panel-color-readonly: var(--color-text-faint);
+  --jse-panel-border: 1px solid var(--color-border-subtle);
+  --jse-panel-button-color: var(--color-text-muted);
+  --jse-panel-button-color-highlight: var(--color-text);
+  --jse-panel-button-background-highlight: var(--color-hover-bg-strong);
+  --jse-navigation-bar-background: var(--color-bg-secondary);
+  --jse-navigation-bar-background-highlight: var(--color-hover-bg-strong);
+  --jse-navigation-bar-dropdown-color: var(--color-text);
+  --jse-context-menu-background: var(--color-raised);
+  --jse-context-menu-background-highlight: var(--color-hover-bg-strong);
+  --jse-context-menu-separator-color: var(--color-border);
+  --jse-context-menu-color: var(--color-text);
+  --jse-context-menu-color-disabled: var(--color-text-faint);
+  --jse-context-menu-pointer-background: var(--color-hover-bg-strong);
+  --jse-context-menu-pointer-background-highlight: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --jse-context-menu-pointer-hover-background: var(--color-hover-bg-strong);
+  --jse-context-menu-pointer-color: var(--color-text);
+  --jse-key-color: var(--syntax-key);
+  --jse-value-color: var(--color-text);
+  --jse-value-color-number: var(--syntax-number);
+  --jse-value-color-boolean: var(--syntax-boolean);
+  --jse-value-color-null: var(--syntax-boolean);
+  --jse-value-color-string: var(--syntax-string);
+  --jse-value-color-url: var(--syntax-string);
+  --jse-delimiter-color: var(--color-text-muted);
+  --jse-edit-outline: 2px solid var(--color-accent);
+  --jse-selection-background-color: color-mix(in srgb, var(--color-accent) 24%, transparent);
+  --jse-selection-background-inactive-color: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --jse-hover-background-color: var(--color-hover-bg);
+  --jse-active-line-background-color: color-mix(in srgb, var(--color-text) 4%, transparent);
+  --jse-search-match-background-color: var(--color-hover-bg);
+  --jse-collapsed-items-background-color: var(--color-bg-secondary);
+  --jse-collapsed-items-selected-background-color: var(--color-hover-bg-strong);
+  --jse-collapsed-items-link-color: var(--color-text-muted);
+  --jse-collapsed-items-link-color-highlight: var(--color-accent);
+  --jse-search-match-color: color-mix(in srgb, #f5a524 30%, transparent);
+  --jse-search-match-outline: 1px solid color-mix(in srgb, #f5a524 55%, transparent);
+  --jse-search-match-active-color: color-mix(in srgb, #f5a524 55%, transparent);
+  --jse-search-match-active-outline: 1px solid #f5a524;
+  --jse-tag-background: var(--color-hover-bg-strong);
+  --jse-tag-color: var(--color-text-muted);
+  --jse-table-header-background: var(--color-bg-secondary);
+  --jse-table-header-background-highlight: var(--color-hover-bg-strong);
+  --jse-table-row-odd-background: color-mix(in srgb, var(--color-text) 3%, transparent);
+  --jse-input-background: var(--color-bg);
+  --jse-input-background-readonly: var(--color-bg-secondary);
+  --jse-input-border: 1px solid var(--color-border);
+  --jse-input-border-focus: 1px solid var(--color-accent);
+  --jse-button-background: var(--color-hover-bg-strong);
+  --jse-button-background-highlight: color-mix(in srgb, var(--color-text) 16%, transparent);
+  --jse-button-color: var(--color-text);
+  --jse-button-primary-background: var(--color-accent);
+  --jse-button-primary-background-highlight: var(--color-accent-hover);
+  --jse-button-primary-background-disabled: var(--color-text-faint);
+  --jse-button-primary-color: var(--color-accent-text);
+  --jse-button-secondary-background: var(--color-hover-bg);
+  --jse-button-secondary-background-highlight: var(--color-hover-bg-strong);
+  --jse-button-secondary-background-disabled: var(--color-hover-bg);
+  --jse-button-secondary-color: var(--color-text);
+  --jse-a-color: var(--color-accent);
+  --jse-a-color-highlight: var(--color-accent-hover);
+  --jse-controls-box-shadow: 0 4px 14px var(--color-shadow);
+  --jse-svelte-select-background: var(--color-bg);
+  --jse-svelte-select-border: 1px solid var(--color-border);
+  --list-background: var(--color-bg-secondary);
+  --item-hover-bg: var(--color-hover-bg-strong);
+  --multi-item-bg: var(--color-hover-bg-strong);
+  --input-color: var(--color-text);
+  --multi-clear-bg: var(--color-text-muted);
+  --multi-item-clear-icon-color: var(--color-text);
+  --multi-item-outline: 1px solid var(--color-border);
+  --list-shadow: 0 4px 16px var(--color-shadow);
+  --jse-color-picker-background: var(--color-bg-secondary);
+  --jse-color-picker-border-box-shadow: var(--color-border) 0 0 0 1px;
+}
+
+:root[data-mode='dark'] {
+  --color-modal-overlay: rgba(0, 0, 0, 0.6);
+  --color-shadow: rgba(0, 0, 0, 0.35);
+  --color-shadow-strong: rgba(0, 0, 0, 0.55);
+  --color-hover-bg: color-mix(in srgb, var(--color-text) 7%, transparent);
+  --color-hover-bg-strong: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --color-raised: color-mix(in srgb, var(--color-text) 6%, var(--color-bg-secondary));
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------------------
+   Buttons
+   One base shape for every button in the app; variants only change colour.
+   ------------------------------------------------------------------------ */
+button {
+  font: inherit;
+  font-size: 13px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.btn,
+.io-modal-body button,
+.modal-meta button,
+.selection-open-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+}
+
+.btn:hover:not(:disabled),
+.io-modal-body button:hover:not(:disabled),
+.modal-meta button:hover:not(:disabled),
+.selection-open-item:hover {
+  background: var(--color-hover-bg);
+  border-color: color-mix(in srgb, var(--color-border) 60%, var(--color-text-muted));
+}
+
+.btn:disabled,
+.io-modal-body button:disabled,
+.modal-meta button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--color-text-muted);
+}
+
+.btn-sm {
+  height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.btn-primary,
+.pane-save,
+.modal .pane-save {
+  background: var(--color-accent) !important;
+  border-color: var(--color-accent) !important;
+  color: var(--color-accent-text) !important;
+}
+
+.btn-primary:hover:not(:disabled),
+.pane-save:hover:not(:disabled) {
+  background: var(--color-accent-hover) !important;
+  border-color: var(--color-accent-hover) !important;
+}
+
+.btn-primary .icon,
+.pane-save .icon {
+  color: inherit;
+}
+
+.btn-danger,
+.pane-delete,
+.modal .pane-delete {
+  background: var(--color-danger) !important;
+  border-color: var(--color-danger) !important;
+  color: #fff !important;
+}
+
+.btn-danger:hover:not(:disabled),
+.pane-delete:hover:not(:disabled) {
+  background: var(--color-danger-hover) !important;
+}
+
+.btn-danger-ghost {
+  color: var(--color-danger) !important;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: var(--color-danger-soft) !important;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: var(--color-hover-bg-strong);
+  color: var(--color-text);
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.icon-btn.toggle.active {
+  background: var(--color-active-bg);
+  color: var(--color-accent);
+}
+
+.icon-btn.danger:hover:not(:disabled) {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.icon-btn-sm {
+  width: 24px;
+  height: 24px;
+}
+
+.icon-btn-sm .icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Split button: an action plus a caret that opens its options. */
+.btn-split {
+  position: relative;
+  display: flex;
+}
+
+.btn-split > .btn:first-child {
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+}
+
+.btn-split > .btn-caret {
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  border-left: none;
+  padding: 0 6px;
+}
+
+.btn-caret .icon {
+  width: 14px;
+  height: 14px;
+}
+
+input {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 6px 9px;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-accent);
+  box-shadow: none;
+}
+
+.status {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+/* Popovers and menus share one look. */
+.menu {
+  position: absolute;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--color-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px var(--color-shadow-strong);
+  animation: pop-in 0.12s ease-out;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 7px 9px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: var(--color-hover-bg-strong);
+}
+
+.menu-item .icon {
+  color: var(--color-text-muted);
+}
+
+.menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.menu-item-hint {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  white-space: normal;
+  line-height: 1.3;
+}
+
+.menu-item.danger,
+.menu-item.danger .icon {
+  color: var(--color-danger);
+}
+
+.menu-item.danger:hover {
+  background: var(--color-danger-soft);
+}
+
+.menu-item.checked {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.menu-sep {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--color-border);
+}
+
+.menu-label {
+  padding: 6px 9px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-text-faint);
+}
+
+/* ------------------------------------------------------------------------
+   Sidebar
+   ------------------------------------------------------------------------ */
+.sidebar {
+  width: 290px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-secondary);
+  overflow: hidden;
+  transition: width 0.18s ease;
+}
+
+.sidebar-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Collapsed: a slim rail that keeps the logo and the button to bring the
+   sidebar back, instead of vanishing with no way back but the keyboard. */
+.app.sidebar-collapsed .sidebar {
+  width: 52px;
+}
+
+.app.sidebar-collapsed .sidebar-body,
+.app.sidebar-collapsed .brand-text {
+  display: none;
+}
+
+/* The rail keeps "Add files" at the bottom as a single icon button. */
+.app.sidebar-collapsed .io-bar {
+  margin-top: auto;
+  justify-content: center;
+  padding: 10px 0;
+  border-top: none;
+}
+
+.app.sidebar-collapsed .io-bar .io-import {
+  flex: none;
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+.app.sidebar-collapsed .io-import-label,
+.app.sidebar-collapsed .io-status {
+  display: none;
+}
+
+.app.sidebar-collapsed .brand {
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: none;
+}
+
+.app.sidebar-collapsed .brand-toggle {
+  margin-left: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 10px 12px 14px;
+  min-height: 54px;
+}
+
+.brand-logo {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  border-radius: 7px;
+}
+
+.brand-text {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.brand-text-dim {
+  font-weight: 500;
+  color: var(--color-text-muted);
+}
+
+.brand-toggle {
+  margin-left: auto;
+}
+
+.sidebar-search {
+  padding: 0 10px 8px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box .search-icon {
+  position: absolute;
+  left: 9px;
+  color: var(--color-text-faint);
+  pointer-events: none;
+}
+
+.search-box .search-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding-left: 31px;
+  padding-right: 34px;
+  background: var(--color-bg);
+}
+
+.search-box .search-scope-btn {
+  position: absolute;
+  right: 2px;
+}
+
+.search-scope-btn.active {
+  color: var(--color-accent);
+}
+
+.search-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 8px;
+  font-size: 12px;
+}
+
+.search-scope-label {
+  color: var(--color-text-muted);
+  margin-right: 2px;
+}
+
+.scope-pill {
+  position: relative;
+  display: inline-flex;
+  cursor: pointer;
+}
+
+.scope-pill input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scope-pill span {
+  padding: 3px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+  transition: all 0.12s ease;
+}
+
+.scope-pill input:checked + span {
+  background: var(--color-active-bg);
+  border-color: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+
+.filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  height: 22px;
+  padding: 0 3px 0 8px;
+  border: none;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.filter-pill.folder {
+  background: var(--color-folder-badge-bg);
+  color: var(--color-folder-badge-text);
+}
+
+.filter-pill.tag {
+  background: var(--color-tag-badge-bg);
+  color: var(--color-tag-badge-text);
+}
+
+.filter-pill .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.filter-pill-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-pill-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.filter-pill:hover .filter-pill-remove {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+
+.filter-pill-remove .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.clear-all-link {
+  border: none;
+  background: none;
+  padding: 0 4px;
+  font-size: 11.5px;
+  color: var(--color-text-muted);
+}
+
+.clear-all-link:hover {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.sidebar-filters {
+  flex-shrink: 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+/* Each filter list scrolls inside its own section, so a long folder tree
+   never pushes the file list off the bottom and nothing is cut mid-row. */
+.side-section[data-section='folders'] .side-section-body {
+  max-height: min(230px, 26vh);
+  overflow-y: auto;
+}
+
+.side-section[data-section='tags'] .side-section-body {
+  max-height: min(150px, 18vh);
+  overflow-y: auto;
+}
+
+.side-section {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.side-section-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 6px;
+  min-height: 34px;
+}
+
+.side-section-toggle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+}
+
+.side-section-toggle:hover {
+  background: var(--color-hover-bg);
+}
+
+.chev {
+  display: inline-flex;
+  color: var(--color-text-faint);
+  transition: transform 0.15s ease;
+  transform: rotate(90deg);
+}
+
+.chev .icon {
+  width: 13px;
+  height: 13px;
+}
+
+.side-section.collapsed .side-section-toggle .chev {
+  transform: rotate(0deg);
+}
+
+.side-section.collapsed .side-section-body,
+.side-section.collapsed .doc-list {
+  display: none;
+}
+
+.side-section-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-muted);
+}
+
+.side-section-count {
+  font-size: 11px;
+  color: var(--color-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.side-section-badge {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+
+.side-section-body {
+  padding: 0 8px 8px;
+}
+
+.clear-link {
+  border: none;
+  background: none;
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  color: var(--color-accent);
+}
+
+.clear-link:hover {
+  background: var(--color-accent-soft);
+}
+
+.side-empty {
+  padding: 6px 8px;
+  font-size: 12px;
+  color: var(--color-text-faint);
+  font-style: italic;
+}
+
+/* Folder tree: whole-row targets with a caret, an icon and a count. */
+.folder-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.folder-tree .folder-tree {
+  padding-left: 14px;
+  position: relative;
+}
+
+.folder-tree .folder-tree::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 0;
+  bottom: 4px;
+  width: 1px;
+  background: var(--color-border);
+}
+
+.folder-node.collapsed > .folder-tree {
+  display: none;
+}
+
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 6px 0 2px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  user-select: none;
+}
+
+.folder-row:hover {
+  background: var(--color-hover-bg);
+  color: var(--color-text);
+}
+
+.folder-row.active {
+  background: var(--color-active-bg);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.folder-row.drop-target {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+}
+
+.folder-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 4px;
+  background: none;
+  padding: 0;
+  color: var(--color-text-faint);
+  transition: transform 0.15s ease;
+}
+
+.folder-caret:hover {
+  background: var(--color-hover-bg-strong);
+  color: var(--color-text);
+}
+
+.folder-caret .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.folder-node:not(.collapsed) > .folder-row .folder-caret {
+  transform: rotate(90deg);
+}
+
+.folder-caret.leaf {
+  visibility: hidden;
+}
+
+.folder-icon {
+  display: inline-flex;
+  color: var(--color-text-faint);
+}
+
+.folder-row.active .folder-icon {
+  color: var(--color-accent);
+}
+
+.folder-icon .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count-badge {
+  flex-shrink: 0;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--color-hover-bg);
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.folder-row.active .count-badge,
+.tag-chip.active .count-badge {
+  background: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  color: inherit;
+}
+
+/* Tags */
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 4px 0 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  transition: all 0.12s ease;
+}
+
+.tag-chip::before {
+  content: '#';
+  color: var(--color-text-faint);
+  font-weight: 600;
+  margin-right: -2px;
+}
+
+.tag-chip:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+  color: var(--color-text);
+}
+
+.tag-chip.active {
+  background: var(--color-active-bg);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.tag-chip.active::before {
+  color: inherit;
+}
+
+.tag-chip .count-badge {
+  min-width: 18px;
+  padding: 0 5px;
+  line-height: 16px;
+  font-size: 10.5px;
+}
+
+.tag-more {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px dashed var(--color-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.tag-more:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* Files */
+.files-section {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-bottom: none;
+}
+
+.files-section.collapsed {
+  flex: 0 0 auto;
+}
+
+.list-header-actions {
+  display: flex;
+  gap: 1px;
+}
+
+.list-header-actions .icon-btn {
+  width: 26px;
+  height: 26px;
+}
+
+.list-header-actions .icon {
+  width: 15px;
+  height: 15px;
+}
+
+.doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px 8px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.doc-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 6px 5px 8px;
+  margin-bottom: 1px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.doc-item:hover {
+  background: var(--color-hover-bg);
+}
+
+/* Open in an editor: an accent bar on the left edge, so it reads as "this one
+   is on screen" without fighting the hover and selection tints. */
+.doc-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--color-accent);
+}
+
+.doc-item.active .doc-name {
+  color: var(--color-accent);
+}
+
+.doc-item.selected {
+  background: var(--color-active-bg);
+}
+
+.doc-item.dragging {
+  opacity: 0.45;
+}
+
+.doc-icon {
+  display: inline-flex;
+  color: var(--color-text-faint);
+  flex-shrink: 0;
+}
+
+.doc-icon .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.doc-item.active .doc-icon {
+  color: var(--color-accent);
+}
+
+.doc-select-checkbox {
+  flex-shrink: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.doc-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-name {
+  font-size: 13px;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.doc-sub {
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.doc-sub-folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.doc-badges {
+  margin-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.doc-folder-badge,
+.doc-tag-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-radius: 999px;
+  padding: 1px 7px;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.doc-folder-badge {
+  background: var(--color-folder-badge-bg);
+  color: var(--color-folder-badge-text);
+}
+
+.doc-tag-badge {
+  background: var(--color-tag-badge-bg);
+  color: var(--color-tag-badge-text);
+}
+
+.doc-folder-badge .icon,
+.doc-tag-badge .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.doc-timestamps {
+  margin-top: 4px;
+  display: flex;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+/* Row actions only appear on hover (or while the row is open), so the list
+   reads as names rather than as a column of icons. */
+.doc-actions {
+  flex-shrink: 0;
+  display: flex;
+  gap: 0;
+  opacity: 0;
+  transition: opacity 0.1s ease;
+}
+
+.doc-item:hover .doc-actions,
+.doc-item:focus-within .doc-actions {
+  opacity: 1;
+}
+
+.doc-actions .icon-btn {
+  width: 24px;
+  height: 24px;
+}
+
+.doc-actions .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.doc-list-empty {
+  padding: 24px 14px;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.doc-list-empty .icon {
+  width: 28px;
+  height: 28px;
+  margin: 0 auto 8px;
+  color: var(--color-text-faint);
+}
+
+.doc-list-empty button {
+  margin-top: 8px;
+}
+
+.open-menu {
+  top: calc(100% - 2px);
+  left: 26px;
+  min-width: 190px;
+}
+
+.selection-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  flex-shrink: 0;
+}
+
+.selection-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.selection-bar-actions {
+  justify-content: flex-end;
+}
+
+.selection-bar-row span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-accent);
+  flex: 1;
+}
+
+.selection-open-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.selection-open-item {
+  justify-content: flex-start;
+  height: 26px;
+  font-size: 12px;
+  border: none;
+  background: transparent;
+}
+
+/* ------------------------------------------------------------------------
+   Main area: tabs, toolbar, panes
+   ------------------------------------------------------------------------ */
+.editor-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-bg);
+}
+
+.group-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 6px 8px 0;
+  min-height: 40px;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.group-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  max-width: 230px;
+  height: 33px;
+  padding: 0 8px 0 12px;
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.group-tab:hover:not(.active) {
+  background: var(--color-hover-bg);
+  color: var(--color-text);
+}
+
+.group-tab.active {
+  background: var(--color-bg);
+  border-color: var(--color-border);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.group-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: -1px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--color-accent);
+}
+
+.group-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-tab-close {
+  width: 20px;
+  height: 20px;
+  opacity: 0.6;
+}
+
+.group-tab:hover .group-tab-close {
+  opacity: 1;
+}
+
+.group-tab-close .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.group-tab-add {
+  align-self: center;
+  margin-bottom: 2px;
+}
+
+.panes-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.toolbar-sep {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: var(--color-border);
+}
+
+.remove-pane-menu {
+  top: calc(100% + 4px);
+  left: 0;
+}
+
+.remove-pane-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.remove-pane-item:hover {
+  background: var(--color-hover-bg-strong);
+}
+
+/* Settings menu (gear, top right): theme, language, backup */
+.settings-wrap {
+  position: relative;
+}
+
+.settings-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--color-border);
+}
+
+.settings-btn.active {
+  background: var(--color-hover-bg-strong);
+  color: var(--color-text);
+}
+
+.settings-menu {
+  top: calc(100% + 4px);
+  right: 0;
+  width: 280px;
+}
+
+.menu-item-value {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+/* Theme picker */
+
+.theme-swatch-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: conic-gradient(var(--color-accent) 0 50%, var(--color-bg-secondary) 50% 100%);
+  border: 1px solid var(--color-border);
+}
+
+.theme-menu {
+  width: 372px;
+  max-height: calc(100vh - 70px);
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  text-align: left;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.theme-card:hover {
+  border-color: var(--color-text-faint);
+}
+
+.theme-card.active {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 2px var(--color-accent-soft);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.theme-card-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 2px;
+}
+
+.theme-card-name .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.theme-preview {
+  display: flex;
+  height: 44px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.22);
+}
+
+.theme-preview-side {
+  width: 30%;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-preview-main {
+  flex: 1;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-preview i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.theme-preview-system {
+  display: flex;
+  height: 44px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1px solid rgba(127, 127, 127, 0.22);
+}
+
+.theme-preview-system > div {
+  flex: 1;
+}
+
+.pane-remove-group button:disabled {
+  opacity: 0.45;
+}
+
+/* Host for the per-group pane containers; only the active one is visible. */
+.panes-stack {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.panes-container {
+  flex: 1;
+  display: flex;
+  padding: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* Panes grow by weight from a zero basis: dragging a splitter moves weight
+   from one neighbour to the other, the window resizing scales every pane in
+   proportion, and min-width is the only floor. */
+.pane {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-bg);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.pane:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 45%, var(--color-border));
+}
+
+.pane.drop-target {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.pane-drop-hint {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  color: var(--color-accent);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.pane.drop-target .pane-drop-hint {
+  display: flex;
+}
+
+/* The gap between panes is the splitter itself: a 10px strip with a line
+   that lights up on hover, sitting between two neighbours. */
+.pane-splitter {
+  flex: 0 0 10px;
+  position: relative;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.pane-splitter::after {
+  content: '';
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 4px;
+  width: 2px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background 0.12s ease;
+}
+
+.pane-splitter:hover::after,
+.pane-splitter.dragging::after {
+  background: var(--color-accent);
+}
+
+body.resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.resizing .pane-editor {
+  pointer-events: none;
+}
+
+.pane-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 42px;
+  padding: 0 6px 0 12px;
+  background: var(--color-bg-secondary);
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 12px;
+}
+
+/* Never wraps: with three or more panes the header is tight, and a title
+   breaking onto a second line would make that pane's header taller than its
+   neighbours'. */
+.pane-title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.pane-number {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--color-hover-bg-strong);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.pane-dirty {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0a800;
+}
+
+.pane-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pane-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pane-header .pane-save {
+  height: 28px;
+  padding: 0 10px;
+  margin-left: 4px;
+  font-size: 12px;
+}
+
+.pane-header .pane-save .icon {
+  width: 14px;
+  height: 14px;
+}
+
+.pane-header-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 3px;
+  background: var(--color-border);
+}
+
+/* Reads as one control rather than three more action buttons: it changes what
+   the editor looks like, it does not do anything to the document. */
+.pane-zoom {
+  display: flex;
+  align-items: center;
+  height: 26px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-bg);
+  margin-right: 2px;
+}
+
+.pane-zoom button {
+  height: 100%;
+  border: none;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 1;
+  padding: 0 7px;
+}
+
+.pane-zoom button:hover:not(:disabled) {
+  background: var(--color-hover-bg);
+  color: var(--color-text);
+}
+
+.pane-zoom button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* Fixed width so counting up and down never nudges the header around — the
+   same reason the editable fields pin their two states to one box. */
+.pane-zoom .zoom-value {
+  min-width: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.pane-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  flex-wrap: wrap;
+}
+
+.modal-meta input {
+  flex: 1;
+  min-width: 120px;
+}
+
+.editable-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-hover-bg);
+  padding: 5px 9px;
+  transition: border-color 0.12s ease, background 0.12s ease;
+  cursor: text;
+}
+
+.editable-field:hover {
+  border-color: var(--color-border);
+}
+
+.editable-field:focus-within {
+  border-color: var(--color-accent);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.pane-name-field {
+  flex: 2;
+  min-width: 120px;
+}
+
+.pane-folder-field,
+.pane-tags-field {
+  flex: 1;
+  min-width: 100px;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-faint);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.field-label .icon {
+  width: 10px;
+  height: 10px;
+}
+
+.field-value-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.field-text.placeholder {
+  color: var(--color-text-faint);
+}
+
+.field-edit-btn {
+  border: none;
+  background: none;
+  padding: 0 2px;
+  line-height: 1;
+  color: var(--color-text-faint);
+  opacity: 0;
+  flex-shrink: 0;
+}
+
+.editable-field:hover .field-edit-btn {
+  opacity: 1;
+}
+
+.field-edit-btn .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.field-edit-btn:hover {
+  color: var(--color-accent);
+}
+
+.field-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* `.pane-meta input` would otherwise pad and ring the inline input; the
+   field's own box already draws the focus state. */
+.pane-meta .field-input,
+.pane-meta .field-input:focus {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.pane-status {
+  font-size: 11.5px;
+}
+
+.pane-status.ok {
+  color: var(--color-success);
+}
+
+.pane-status.warn {
+  color: #c08400;
+}
+
+.pane-status.error {
+  color: var(--color-danger);
+}
+
+.pane-editor {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ------------------------------------------------------------------------
+   Modals
+   ------------------------------------------------------------------------ */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-modal-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  backdrop-filter: blur(2px);
+}
+
+.modal {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  width: min(700px, 92vw);
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 24px 60px var(--color-shadow-strong);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-weight: 650;
+}
+
+/* The × in every dialog (some are built by the other modules with this
+   class) gets the icon-button look. */
+.pane-close,
+.modal .modal-header > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: var(--radius-sm);
+  background: transparent !important;
+  color: var(--color-text-muted) !important;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.pane-close:hover:not(:disabled),
+.modal .modal-header > button:hover {
+  background: var(--color-hover-bg-strong) !important;
+  color: var(--color-text) !important;
+}
+
+.pane-close:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+/* The preview dialog gets a definite height so `flex: 1` below has real
+   space to hand out. Without it the dialog sizes to its content, the editor
+   is laid out at full document height and everything past the dialog's
+   bottom edge is clipped and unreachable. */
+#preview-modal .modal {
+  height: 85vh;
+}
+
+/* Same pair of rules the panes use — `min-height: 0` is what lets the editor
+   shrink to its container so its own scroller takes over. */
+.modal-editor {
+  flex: 1;
+  min-height: 0;
+}
+
+#preview-modal .modal-header {
+  cursor: move;
+  user-select: none;
+}
+
+#preview-modal .modal-header button {
+  cursor: pointer;
+}
+
+.modal select {
+  font: inherit;
+  font-size: 13px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.autocomplete-dropdown {
+  position: fixed;
+  z-index: 200;
+  padding: 4px;
+  background: var(--color-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px var(--color-shadow-strong);
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.autocomplete-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.autocomplete-item .icon {
+  width: 13px;
+  height: 13px;
+  color: var(--color-text-faint);
+}
+
+.autocomplete-item:hover {
+  background: var(--color-hover-bg-strong);
+}
+
+/* Toast for short confirmations (saved, exported…). */
+.toast-host {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: 0 8px 24px var(--color-shadow-strong);
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast .icon {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The editor library renders its popups (context menu, tooltips) inside the
+   pane itself, and `.pane` clips its overflow — so a menu opened near the right
+   edge was cut off and looked like it slipped behind the neighbouring pane.
+   The library positions the popup content as an offset from this 0x0 anchor
+   box; pinning the anchor to the viewport origin turns those offsets into plain
+   viewport coordinates and lifts the menu out of every clipping ancestor, the
+   same way `.autocomplete-dropdown` escapes the sidebar. `!important` because
+   the library injects its own rule for this class at runtime, after us. */
+.jse-absolute-popup {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+}
+
+/* The editor's own menu bar: flatter, and tied to the theme instead of the
+   library's fixed blue. */
+.pane-editor .jse-main,
+.modal-editor .jse-main {
+  border: none;
+}
+
+.pane-editor .jse-menu,
+.modal-editor .jse-menu {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.jse-menu .jse-button.jse-group-button {
+  border-color: var(--color-border) !important;
+  background: var(--color-bg) !important;
+  color: var(--color-text-secondary) !important;
+}
+
+.jse-menu .jse-button.jse-group-button:hover {
+  background: var(--color-hover-bg-strong) !important;
+  color: var(--color-text) !important;
+}
+
+.jse-menu .jse-button.jse-group-button.jse-selected,
+.jse-menu .jse-button.jse-group-button.jse-selected:hover {
+  background: var(--color-accent) !important;
+  color: var(--color-accent-text) !important;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-text) 16%, transparent);
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-text) 28%, transparent);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}

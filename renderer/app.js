@@ -1,0 +1,2182 @@
+import { createJSONEditor } from '/vendor/vanilla-jsoneditor/standalone.js'
+import { openCompare } from '/compare.js'
+import { ICONS } from '/icons.js'
+import { THEMES, SYSTEM_THEME, applyPalette, onSystemChange, resolveTheme } from '/themes.js'
+
+const translations = {
+  tr: {
+    'common.clear': 'Temizle',
+    'common.save': 'Kaydet',
+    'common.delete': 'Sil',
+    'common.new': 'Yeni',
+    'search.placeholder': 'Ara...',
+    'search.advanced': 'Nerede aransın',
+    'search.scope': 'Ara:',
+    'search.fieldName': 'İsim',
+    'search.fieldFolder': 'Klasör',
+    'search.fieldTag': 'Etiket',
+    'sidebar.folders': 'Klasörler',
+    'sidebar.tags': 'Etiketler',
+    'sidebar.files': 'Dosyalar',
+    'sidebar.details': 'Detayları göster',
+    'sidebar.selectMode': 'Birden çok seç',
+    'sidebar.noFolders': 'Henüz klasör yok',
+    'sidebar.noTags': 'Henüz etiket yok',
+    'sidebar.dropToFolder': 'Bu klasöre taşımak için bırakın',
+    'sidebar.dropToTag': 'Bu etiketi eklemek için bırakın',
+    'tags.more': '+{count} daha',
+    'tags.less': 'Daha az',
+    'filters.clearAll': 'Tümünü temizle',
+    'filters.remove': 'Filtreyi kaldır',
+    'files.empty': 'Henüz doküman yok.',
+    'files.emptyHint': 'Bir editöre JSON yazıp kaydedin ya da aşağıdan dosya ekleyin.',
+    'files.noMatch': 'Eşleşen doküman yok.',
+    'files.dragHint': 'Bir editöre sürükleyerek açın',
+    'sort.title': 'Sırala',
+    'sort.created': 'En yeni',
+    'sort.updated': 'Son düzenlenen',
+    'sort.name': 'İsme göre (A–Z)',
+    'selection.openNewGroup': 'Yeni grupta aç',
+    'selection.cancel': 'Vazgeç',
+    'selection.count': '{count} seçili',
+    'selection.selectAll': 'Tümünü seç',
+    'selection.deselectAll': 'Seçimi kaldır',
+    'selection.delete': 'Sil ({count})',
+    'selection.confirmDelete': '{count} doküman kalıcı olarak silinecek. Emin misiniz?',
+    'selection.deleted': '{count} doküman silindi',
+    'tabs.group': 'Grup {n}',
+    'tabs.close': 'Grubu kapat',
+    'tabs.newTitle': 'Yeni grup aç',
+    'toolbar.toggleSidebar': 'Kenar çubuğunu gizle/göster (Ctrl+B)',
+    'toolbar.addPane': 'Editör ekle',
+    'toolbar.compare': 'Karşılaştır',
+    'toolbar.removePane': 'Editör kaldır',
+    'toolbar.removePaneMenu': 'Kaldırılacak editörleri seç',
+    'toolbar.theme': 'Tema',
+    'toolbar.settings': 'Ayarlar',
+    'toolbar.language': 'Dil',
+    'toolbar.langToggle': 'Dili değiştir',
+    'theme.system': 'Sistem',
+    'theme.auto': 'Otomatik',
+    'theme.light': 'Açık',
+    'theme.dark': 'Koyu',
+    'pane.title': 'Editör {n}',
+    'pane.untitled': 'Adsız',
+    'pane.newTitle': 'Yeni (boş) belge',
+    'pane.dropHint': 'Bu editörde aç',
+    'pane.splitterTitle': 'Genişliği ayarlamak için sürükleyin · eşitlemek için çift tıklayın',
+    'doc.export': 'JSON dosyası olarak kaydet',
+    'pane.exportTitle': 'Ekrandakini .json dosyasına kaydet',
+    'pane.saveTitle': 'Kaydet (Ctrl+S)',
+    'pane.deleteTitle': 'Belgeyi sil',
+    'status.exported': 'Dosyaya kaydedildi',
+    'export.failed': 'Kaydedilemedi: {error}',
+    'zoom.in': 'Yazı boyutunu büyült (Ctrl + tekerlek)',
+    'zoom.out': 'Yazı boyutunu küçült (Ctrl + tekerlek)',
+    'zoom.reset': 'Yazı boyutunu varsayılana döndür',
+    'pane.closeTitle': 'Editörü kapat',
+    'pane.openLeft': 'Soldakinde aç',
+    'pane.openRight': 'Sağdakinde aç',
+    'pane.openIn': "Editör {n}'de aç",
+    'pane.openNew': 'Yeni editörde aç',
+    'field.name': 'İsim',
+    'field.namePlaceholder': 'İsim',
+    'field.folder': 'Klasör',
+    'field.folderPlaceholder': 'Klasör (örn. work/api)',
+    'field.tags': 'Etiket',
+    'field.tagsPlaceholder': 'Etiketler (virgülle ayırın)',
+    'field.edit': 'Düzenle',
+    'status.unsaved': 'Kaydedilmemiş değişiklikler',
+    'status.nameRequired': 'İsim gerekli',
+    'status.saveError': 'Kaydetme hatası',
+    'status.saved': 'Kaydedildi',
+    'status.deleted': 'Belge silindi',
+    'toast.saved': '"{name}" kaydedildi',
+    'toast.moved': '"{name}" → {folder}',
+    'toast.tagged': '"{name}" için #{tag} eklendi',
+    'doc.preview': 'Önizle / Düzenle',
+    'doc.openRight': 'Sağda yeni editörde aç',
+    'doc.closeOpen': 'Açık editörü kapat',
+    'doc.delete': 'Sil',
+    'doc.confirmDeleteGeneric': 'Bu belgeyi silmek istediğinize emin misiniz?',
+    'doc.confirmDeleteNamed': '"{name}" belgesini silmek istediğinize emin misiniz?',
+    'modal.title': 'Önizleme / Düzenle',
+  },
+  en: {
+    'common.clear': 'Clear',
+    'common.save': 'Save',
+    'common.delete': 'Delete',
+    'common.new': 'New',
+    'search.placeholder': 'Search...',
+    'search.advanced': 'Search in…',
+    'search.scope': 'Search in:',
+    'search.fieldName': 'Name',
+    'search.fieldFolder': 'Folder',
+    'search.fieldTag': 'Tag',
+    'sidebar.folders': 'Folders',
+    'sidebar.tags': 'Tags',
+    'sidebar.files': 'Files',
+    'sidebar.details': 'Show details',
+    'sidebar.selectMode': 'Select several',
+    'sidebar.noFolders': 'No folders yet',
+    'sidebar.noTags': 'No tags yet',
+    'sidebar.dropToFolder': 'Drop to move into this folder',
+    'sidebar.dropToTag': 'Drop to add this tag',
+    'tags.more': '+{count} more',
+    'tags.less': 'Show less',
+    'filters.clearAll': 'Clear all',
+    'filters.remove': 'Remove filter',
+    'files.empty': 'No documents yet.',
+    'files.emptyHint': 'Write some JSON in an editor and save it, or add files below.',
+    'files.noMatch': 'No documents match.',
+    'files.dragHint': 'Drag onto an editor to open it there',
+    'sort.title': 'Sort',
+    'sort.created': 'Newest first',
+    'sort.updated': 'Recently edited',
+    'sort.name': 'Name (A–Z)',
+    'selection.openNewGroup': 'Open in new group',
+    'selection.cancel': 'Cancel',
+    'selection.count': '{count} selected',
+    'selection.selectAll': 'Select all',
+    'selection.deselectAll': 'Deselect all',
+    'selection.delete': 'Delete ({count})',
+    'selection.confirmDelete': 'Permanently delete {count} documents? This cannot be undone.',
+    'selection.deleted': '{count} documents deleted',
+    'tabs.group': 'Group {n}',
+    'tabs.close': 'Close group',
+    'tabs.newTitle': 'Open a new group',
+    'toolbar.toggleSidebar': 'Show/hide sidebar (Ctrl+B)',
+    'toolbar.addPane': 'Add editor',
+    'toolbar.compare': 'Compare',
+    'toolbar.removePane': 'Remove editor',
+    'toolbar.removePaneMenu': 'Select editors to remove',
+    'toolbar.theme': 'Theme',
+    'toolbar.settings': 'Settings',
+    'toolbar.language': 'Language',
+    'toolbar.langToggle': 'Switch language',
+    'theme.system': 'System',
+    'theme.auto': 'Automatic',
+    'theme.light': 'Light',
+    'theme.dark': 'Dark',
+    'pane.title': 'Editor {n}',
+    'pane.untitled': 'Untitled',
+    'pane.newTitle': 'New (blank) document',
+    'pane.dropHint': 'Open in this editor',
+    'pane.splitterTitle': 'Drag to resize · double-click to even out',
+    'doc.export': 'Save as a .json file',
+    'pane.exportTitle': 'Save what is on screen as a .json file',
+    'pane.saveTitle': 'Save (Ctrl+S)',
+    'pane.deleteTitle': 'Delete document',
+    'status.exported': 'Saved to file',
+    'export.failed': 'Could not save: {error}',
+    'zoom.in': 'Larger editor font (Ctrl + wheel)',
+    'zoom.out': 'Smaller editor font (Ctrl + wheel)',
+    'zoom.reset': 'Reset editor font to the default',
+    'pane.closeTitle': 'Close editor',
+    'pane.openLeft': 'Open on left',
+    'pane.openRight': 'Open on right',
+    'pane.openIn': 'Open in Editor {n}',
+    'pane.openNew': 'Open in a new editor',
+    'field.name': 'Name',
+    'field.namePlaceholder': 'Name',
+    'field.folder': 'Folder',
+    'field.folderPlaceholder': 'Folder (e.g. work/api)',
+    'field.tags': 'Tag',
+    'field.tagsPlaceholder': 'Tags (comma-separated)',
+    'field.edit': 'Edit',
+    'status.unsaved': 'Unsaved changes',
+    'status.nameRequired': 'Name is required',
+    'status.saveError': 'Save error',
+    'status.saved': 'Saved',
+    'status.deleted': 'Document deleted',
+    'toast.saved': 'Saved "{name}"',
+    'toast.moved': '"{name}" → {folder}',
+    'toast.tagged': 'Tagged "{name}" with #{tag}',
+    'doc.preview': 'Preview / Edit',
+    'doc.openRight': 'Open in new editor on the right',
+    'doc.closeOpen': 'Close open editor',
+    'doc.delete': 'Delete',
+    'doc.confirmDeleteGeneric': 'Are you sure you want to delete this document?',
+    'doc.confirmDeleteNamed': 'Are you sure you want to delete "{name}"?',
+    'modal.title': 'Preview / Edit',
+  },
+}
+
+let lang = localStorage.getItem('lang') === 'tr' ? 'tr' : 'en'
+
+function t(key, params) {
+  let str = translations[lang][key] ?? key
+  if (params) {
+    for (const [k, v] of Object.entries(params)) {
+      str = str.replace(`{${k}}`, v)
+    }
+  }
+  return str
+}
+
+function applyI18n(scope = document) {
+  scope.querySelectorAll('[data-i18n]').forEach((el) => {
+    el.textContent = t(el.dataset.i18n)
+  })
+  scope.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder)
+  })
+  scope.querySelectorAll('[data-i18n-title]').forEach((el) => {
+    el.title = t(el.dataset.i18nTitle)
+  })
+}
+
+/** Fills every `[data-icon]` placeholder with its SVG. */
+function hydrateIcons(scope = document) {
+  scope.querySelectorAll('[data-icon]').forEach((el) => {
+    if (!el.firstElementChild) el.innerHTML = ICONS[el.dataset.icon] ?? ''
+  })
+}
+
+function readJsonSetting(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback
+  } catch {
+    return fallback
+  }
+}
+
+const state = {
+  search: '',
+  folders: new Set(),
+  tags: new Set(),
+  searchFields: ['name', 'folder', 'tag'],
+}
+
+const $ = (id) => document.getElementById(id)
+const appEl = document.querySelector('.app')
+const searchInput = $('search')
+const advancedSearchBtn = $('advanced-search-btn')
+const advancedSearchEl = $('advanced-search')
+const activeFiltersEl = $('active-filters')
+const searchFieldNameCheckbox = $('search-field-name')
+const searchFieldFolderCheckbox = $('search-field-folder')
+const searchFieldTagCheckbox = $('search-field-tag')
+const detailsToggleBtn = $('details-toggle-btn')
+const selectModeBtn = $('select-mode-btn')
+const sortBtn = $('sort-btn')
+const docListEl = $('doc-list')
+const fileCountEl = $('file-count')
+const folderListEl = $('folder-list')
+const tagListEl = $('tag-list')
+const folderActiveCountEl = $('folder-active-count')
+const tagActiveCountEl = $('tag-active-count')
+const clearFoldersBtn = $('clear-folders-btn')
+const clearTagsBtn = $('clear-tags-btn')
+const panesContainer = $('panes-container')
+const groupTabsEl = $('group-tabs')
+const addPaneBtn = $('add-pane-btn')
+const compareBtn = $('compare-btn')
+const removePaneBtn = $('remove-pane-btn')
+const removePaneMenuBtn = $('remove-pane-menu-btn')
+const toggleSidebarBtn = $('toggle-sidebar-btn')
+const themeBtn = $('theme-btn')
+const themeBtnLabel = $('theme-btn-label')
+const langToggleBtn = $('lang-toggle-btn')
+const langLabel = $('lang-label')
+const selectionBarEl = $('selection-bar')
+const selectionCountEl = $('selection-count')
+const openNewWindowBtn = $('open-new-window-btn')
+const clearSelectionBtn = $('clear-selection-btn')
+const selectAllBtn = $('select-all-btn')
+const deleteSelectedBtn = $('delete-selected-btn')
+const selectionOpenListEl = $('selection-open-list')
+
+const previewModalEl = $('preview-modal')
+const previewNameInput = $('preview-name')
+const previewFolderInput = $('preview-folder')
+const previewTagsInput = $('preview-tags')
+const previewStatusEl = $('preview-status')
+const previewSaveBtn = $('preview-save-btn')
+const previewCloseBtn = $('preview-close-btn')
+
+// A group is one browser-style tab: its own set of panes in its own
+// container. `panes` always aliases the active group's array, so every
+// pane function below keeps working on the group the user is looking at.
+// It is only ever mutated in place — never reassigned — or the alias breaks.
+const groups = []
+let activeGroupIndex = 0
+let panes = []
+const selectedPanesForRemoval = new Set()
+let previewEditor = null
+let previewDocId = null
+const selectedDocIds = new Set()
+const selectedDocNames = new Map()
+let knownFolders = []
+let knownTags = []
+let allDocs = []
+let selectMode = false
+let showDetails = localStorage.getItem('showDetails') === '1'
+let sortOrder = localStorage.getItem('sortOrder') || 'created'
+let tagsExpanded = false
+let lastFocusedPane = null
+const collapsedSections = new Set(readJsonSetting('collapsedSections', []))
+const collapsedFolders = new Set(readJsonSetting('collapsedFolders', []))
+
+// Drag payload type for a document dragged out of the sidebar list.
+const DOC_MIME = 'application/x-nookjson-doc'
+const TAG_PREVIEW_LIMIT = 10
+
+function escapeHtml(str) {
+  const div = document.createElement('div')
+  div.textContent = str
+  return div.innerHTML
+}
+
+function formatDate(iso) {
+  if (!iso) return ''
+  return new Date(iso).toLocaleString(lang === 'tr' ? 'tr-TR' : 'en-US', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
+
+function relativeTime(iso) {
+  if (!iso) return ''
+  const seconds = (new Date(iso).getTime() - Date.now()) / 1000
+  const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
+  const units = [
+    ['year', 31536000],
+    ['month', 2592000],
+    ['week', 604800],
+    ['day', 86400],
+    ['hour', 3600],
+    ['minute', 60],
+  ]
+  for (const [unit, size] of units) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit)
+  }
+  return rtf.format(0, 'second')
+}
+
+// --- Toasts ---
+
+const toastHost = document.createElement('div')
+toastHost.className = 'toast-host'
+document.body.appendChild(toastHost)
+
+function showToast(message, icon = 'check') {
+  const toast = document.createElement('div')
+  toast.className = 'toast'
+  toast.innerHTML = `${ICONS[icon] ?? ''}<span></span>`
+  toast.querySelector('span').textContent = message
+  toastHost.appendChild(toast)
+  setTimeout(() => toast.remove(), 2400)
+}
+
+// --- Popovers ---
+// One floating menu at a time, positioned against its anchor in viewport
+// coordinates so no scrolling or clipping ancestor can cut it off.
+
+let activePopup = null
+
+function closePopup() {
+  if (!activePopup) return
+  activePopup.el.remove()
+  activePopup.anchor?.classList.remove('active')
+  activePopup.onClose?.()
+  activePopup = null
+}
+
+function showPopup(el, anchor, { align = 'start', onClose, at } = {}) {
+  closePopup()
+  el.classList.add('menu')
+  el.style.position = 'fixed'
+  el.addEventListener('click', (event) => event.stopPropagation())
+  el.addEventListener('mousedown', (event) => event.stopPropagation())
+  document.body.appendChild(el)
+
+  const rect = at ?? anchor.getBoundingClientRect()
+  const { width, height } = el.getBoundingClientRect()
+  let left = align === 'end' ? rect.right - width : rect.left
+  let top = rect.bottom + 4
+  if (top + height > window.innerHeight - 8) top = Math.max(8, rect.top - height - 4)
+  left = Math.min(Math.max(8, left), window.innerWidth - width - 8)
+  el.style.left = `${left}px`
+  el.style.top = `${top}px`
+
+  anchor?.classList.add('active')
+  activePopup = { el, anchor, onClose }
+  return el
+}
+
+document.addEventListener('mousedown', (event) => {
+  if (activePopup && !activePopup.anchor?.contains(event.target)) closePopup()
+})
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closePopup()
+})
+window.addEventListener('resize', closePopup)
+window.addEventListener('blur', closePopup)
+
+function menuItem({ icon, label, hint, danger, checked, onClick }) {
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.className = 'menu-item' + (danger ? ' danger' : '') + (checked ? ' checked' : '')
+  btn.innerHTML = `${icon ? ICONS[icon] : ''}<span class="menu-item-text"><span class="menu-item-label"></span></span>`
+  btn.querySelector('.menu-item-label').textContent = label
+  if (hint) {
+    const hintEl = document.createElement('span')
+    hintEl.className = 'menu-item-hint'
+    hintEl.textContent = hint
+    btn.querySelector('.menu-item-text').appendChild(hintEl)
+  }
+  btn.addEventListener('click', () => {
+    closePopup()
+    onClick()
+  })
+  return btn
+}
+
+// --- Theme ---
+
+let themeChoice = localStorage.getItem('theme') || SYSTEM_THEME
+
+function applyTheme() {
+  const theme = resolveTheme(themeChoice)
+  applyPalette(theme)
+  themeBtnLabel.textContent = themeChoice === SYSTEM_THEME ? t('theme.system') : theme.name
+}
+
+onSystemChange(() => {
+  if (themeChoice === SYSTEM_THEME) applyTheme()
+})
+
+function themePreview(theme) {
+  return `
+    <div class="theme-preview" style="background:${theme.bg}">
+      <div class="theme-preview-side" style="background:${theme.surface};border-right:1px solid ${theme.border}">
+        <i style="background:${theme.accent};width:70%"></i>
+        <i style="background:${theme.muted};opacity:.5"></i>
+        <i style="background:${theme.muted};opacity:.5;width:80%"></i>
+      </div>
+      <div class="theme-preview-main">
+        <i style="background:${theme.key};width:45%"></i>
+        <i style="background:${theme.str};width:75%"></i>
+        <i style="background:${theme.num};width:35%"></i>
+      </div>
+    </div>`
+}
+
+function themeCard(id, name, previewHtml, icon) {
+  const card = document.createElement('button')
+  card.type = 'button'
+  card.className = 'theme-card' + (themeChoice === id ? ' active' : '')
+  card.innerHTML = `${previewHtml}<span class="theme-card-name">${icon ? ICONS[icon] : ''}<span></span></span>`
+  card.querySelector('.theme-card-name span').textContent = name
+  card.addEventListener('click', () => {
+    themeChoice = id
+    localStorage.setItem('theme', themeChoice)
+    applyTheme()
+    card
+      .closest('.theme-menu')
+      .querySelectorAll('.theme-card')
+      .forEach((el) => el.classList.toggle('active', el === card))
+  })
+  // Hovering previews the theme live; leaving the menu puts the choice back.
+  card.addEventListener('mouseenter', () => applyPalette(resolveTheme(id)))
+  return card
+}
+
+function showThemeMenu() {
+  const el = document.createElement('div')
+  el.className = 'theme-menu'
+
+  const section = (labelKey, cards) => {
+    const label = document.createElement('div')
+    label.className = 'menu-label'
+    label.textContent = t(labelKey)
+    const grid = document.createElement('div')
+    grid.className = 'theme-grid'
+    cards.forEach((card) => grid.appendChild(card))
+    el.append(label, grid)
+  }
+
+  const light = resolveTheme('light')
+  const dark = resolveTheme('dark')
+  const systemPreview = `
+    <div class="theme-preview-system">
+      <div style="background:linear-gradient(90deg, ${light.surface} 0 30%, ${light.bg} 30%)"></div>
+      <div style="background:linear-gradient(90deg, ${dark.surface} 0 30%, ${dark.bg} 30%)"></div>
+    </div>`
+  section('theme.auto', [themeCard(SYSTEM_THEME, t('theme.system'), systemPreview, 'monitor')])
+  section(
+    'theme.light',
+    THEMES.filter((theme) => theme.mode === 'light').map((theme) => themeCard(theme.id, theme.name, themePreview(theme))),
+  )
+  section(
+    'theme.dark',
+    THEMES.filter((theme) => theme.mode === 'dark').map((theme) => themeCard(theme.id, theme.name, themePreview(theme))),
+  )
+  el.addEventListener('mouseleave', applyTheme)
+
+  // The theme button sits inside the settings menu, which closes on click, so
+  // the grid opens under the gear button instead. No anchor: any press
+  // outside the grid, the gear included, closes it.
+  const at = $('settings-btn').getBoundingClientRect()
+  showPopup(el, null, { align: 'end', at, onClose: applyTheme })
+}
+
+themeBtn.addEventListener('click', () => showThemeMenu())
+
+// --- Language ---
+
+function setLang(newLang) {
+  lang = newLang
+  localStorage.setItem('lang', lang)
+  document.documentElement.lang = lang
+  langLabel.textContent = lang === 'tr' ? 'Türkçe' : 'English'
+  applyI18n(document)
+  applyTheme()
+  renumberPanes()
+  renderGroupTabs()
+  panes.forEach((pane) => pane.refreshFieldDisplays())
+  refreshFilters()
+  refreshList()
+  updateSelectionBar()
+}
+
+langToggleBtn.addEventListener('click', () => {
+  setLang(lang === 'tr' ? 'en' : 'tr')
+})
+
+// --- Sidebar shell: collapse, sections ---
+
+function setSidebarCollapsed(collapsed) {
+  appEl.classList.toggle('sidebar-collapsed', collapsed)
+  localStorage.setItem('sidebarCollapsed', collapsed ? '1' : '0')
+}
+
+toggleSidebarBtn.addEventListener('click', () => {
+  setSidebarCollapsed(!appEl.classList.contains('sidebar-collapsed'))
+})
+setSidebarCollapsed(localStorage.getItem('sidebarCollapsed') === '1')
+
+document.querySelectorAll('.side-section').forEach((section) => {
+  const name = section.dataset.section
+  section.classList.toggle('collapsed', collapsedSections.has(name))
+  section.querySelector('.side-section-toggle').addEventListener('click', () => {
+    const collapsed = section.classList.toggle('collapsed')
+    if (collapsed) collapsedSections.add(name)
+    else collapsedSections.delete(name)
+    localStorage.setItem('collapsedSections', JSON.stringify([...collapsedSections]))
+  })
+})
+
+// --- Autocomplete + editable fields ---
+
+function attachAutocomplete(input, getOptions, { multi = false, icon = '' } = {}) {
+  let dropdown = null
+
+  function closeDropdown() {
+    if (dropdown) {
+      dropdown.remove()
+      dropdown = null
+    }
+  }
+
+  function currentQuery() {
+    if (!multi) return input.value
+    const parts = input.value.split(',')
+    return parts[parts.length - 1].trim()
+  }
+
+  function applySelection(value) {
+    if (!multi) {
+      input.value = value
+    } else {
+      const parts = input.value.split(',')
+      parts[parts.length - 1] = ` ${value}`
+      input.value = `${parts.join(',').trim()}, `
+    }
+    input.dispatchEvent(new Event('input'))
+    closeDropdown()
+    input.focus()
+  }
+
+  function renderDropdown() {
+    closeDropdown()
+    const query = currentQuery().toLowerCase()
+    if (!query) return
+    const options = getOptions().filter((o) => o.toLowerCase().includes(query))
+    if (options.length === 0) return
+
+    dropdown = document.createElement('div')
+    dropdown.className = 'autocomplete-dropdown'
+    const rect = input.getBoundingClientRect()
+    dropdown.style.left = `${rect.left - 4}px`
+    dropdown.style.top = `${rect.bottom + 6}px`
+    dropdown.style.width = `${Math.max(rect.width + 8, 180)}px`
+
+    for (const option of options) {
+      const item = document.createElement('div')
+      item.className = 'autocomplete-item'
+      item.innerHTML = `${icon ? ICONS[icon] : ''}<span></span>`
+      item.querySelector('span').textContent = option
+      item.addEventListener('mousedown', (e) => {
+        e.preventDefault()
+        applySelection(option)
+      })
+      dropdown.appendChild(item)
+    }
+    document.body.appendChild(dropdown)
+  }
+
+  input.addEventListener('input', (event) => {
+    if (event.isTrusted) renderDropdown()
+  })
+  input.addEventListener('focus', renderDropdown)
+  input.addEventListener('blur', () => setTimeout(closeDropdown, 150))
+}
+
+const FIELD_ICONS = { 'pane-name': 'file', 'pane-folder': 'folder', 'pane-tags': 'tag' }
+
+function createEditableField(labelKey, placeholderKey, inputClass) {
+  const wrapper = document.createElement('span')
+  wrapper.className = `editable-field ${inputClass}-field`
+  const labelEl = document.createElement('span')
+  labelEl.className = 'field-label'
+  labelEl.innerHTML = ICONS[FIELD_ICONS[inputClass]] ?? ''
+  const labelText = document.createElement('span')
+  labelText.dataset.i18n = labelKey
+  labelText.textContent = t(labelKey)
+  labelEl.appendChild(labelText)
+  const text = document.createElement('span')
+  text.className = 'field-text'
+  const editBtn = document.createElement('button')
+  editBtn.type = 'button'
+  editBtn.className = 'field-edit-btn'
+  editBtn.innerHTML = `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+    stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5l4 4M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/></svg>`
+  editBtn.dataset.i18nTitle = 'field.edit'
+  editBtn.title = t('field.edit')
+  const input = document.createElement('input')
+  input.className = `${inputClass} field-input hidden`
+  input.dataset.i18nPlaceholder = placeholderKey
+  input.placeholder = t(placeholderKey)
+  const valueRow = document.createElement('span')
+  valueRow.className = 'field-value-row'
+  valueRow.append(text, editBtn)
+  wrapper.append(labelEl, valueRow, input)
+
+  // The whole row is swapped for the input, not just its contents: a row left
+  // in place with hidden children is still a flex item, and the `gap` above it
+  // made the field 2px taller while editing.
+  function showEdit() {
+    if (!input.classList.contains('hidden')) return
+    valueRow.classList.add('hidden')
+    input.classList.remove('hidden')
+    input.focus()
+    input.select()
+  }
+  function showDisplay() {
+    input.classList.add('hidden')
+    valueRow.classList.remove('hidden')
+    const v = input.value.trim()
+    text.textContent = v || t(placeholderKey)
+    text.classList.toggle('placeholder', !v)
+  }
+  // The whole box is the click target, not just the text.
+  wrapper.addEventListener('click', (e) => {
+    e.stopPropagation()
+    showEdit()
+  })
+  input.addEventListener('blur', () => setTimeout(showDisplay, 100))
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') input.blur()
+    if (e.key === 'Escape') input.blur()
+  })
+  showDisplay()
+  return { wrapper, input, refreshDisplay: showDisplay }
+}
+
+// --- Groups (tab bar) ---
+
+function createGroup() {
+  const container = document.createElement('div')
+  container.className = 'panes-container'
+  attachContainerDrop(container)
+  panesContainer.appendChild(container)
+  groups.push({ panes: [], container })
+  setActiveGroup(groups.length - 1)
+  return groups[groups.length - 1]
+}
+
+function setActiveGroup(index) {
+  activeGroupIndex = index
+  groups.forEach((group, i) => group.container.classList.toggle('hidden', i !== index))
+  panes = groups[index].panes
+  closePopup()
+  selectedPanesForRemoval.clear()
+  renumberPanes()
+  updateCloseButtons()
+  renderGroupTabs()
+  refreshList()
+}
+
+async function closeGroup(index) {
+  if (groups.length <= 1) return
+  const group = groups[index]
+  for (const pane of group.panes) {
+    await pane.editor.destroy()
+    pane.root.remove()
+  }
+  group.container.remove()
+  groups.splice(index, 1)
+  setActiveGroup(Math.min(index, groups.length - 1))
+}
+
+// Browser-tab behaviour: the tab is named after what is open in it, and
+// falls back to its position while the group is still empty.
+function groupLabel(group, index) {
+  const names = group.panes.map((pane) => pane.nameInput.value.trim()).filter(Boolean)
+  return names.length ? names.join(', ') : t('tabs.group', { n: index + 1 })
+}
+
+function renderGroupTabs() {
+  groupTabsEl.innerHTML = ''
+  groups.forEach((group, index) => {
+    const tab = document.createElement('div')
+    tab.className = index === activeGroupIndex ? 'group-tab active' : 'group-tab'
+
+    const label = document.createElement('span')
+    label.className = 'group-tab-label'
+    label.textContent = groupLabel(group, index)
+    tab.title = label.textContent
+    tab.appendChild(label)
+
+    if (groups.length > 1) {
+      const closeBtn = document.createElement('button')
+      closeBtn.type = 'button'
+      closeBtn.className = 'icon-btn group-tab-close'
+      closeBtn.innerHTML = ICONS.close
+      closeBtn.title = t('tabs.close')
+      closeBtn.addEventListener('click', (event) => {
+        event.stopPropagation()
+        closeGroup(index)
+      })
+      tab.appendChild(closeBtn)
+    }
+
+    tab.addEventListener('click', () => setActiveGroup(index))
+    tab.addEventListener('auxclick', (event) => {
+      if (event.button === 1) closeGroup(index)
+    })
+    groupTabsEl.appendChild(tab)
+  })
+
+  const addBtn = document.createElement('button')
+  addBtn.type = 'button'
+  addBtn.className = 'icon-btn group-tab-add'
+  addBtn.innerHTML = ICONS.plus
+  addBtn.title = t('tabs.newTitle')
+  addBtn.addEventListener('click', () => openDocsInNewGroup([]))
+  groupTabsEl.appendChild(addBtn)
+}
+
+/// Replaces what used to be `window.open('/?open=...')`: the documents land
+/// in a fresh group in this window instead of a second browser window.
+function openDocsInNewGroup(ids) {
+  createGroup()
+  const paneCount = Math.max(ids.length, 2)
+  while (panes.length < paneCount) {
+    createPane()
+  }
+  ids.forEach((id, index) => openDocInPane(panes[index], id))
+}
+
+// --- Panes ---
+
+function refreshPaneTitle(pane) {
+  const name = pane.nameInput.value.trim()
+  pane.titleNumberEl.textContent = pane.number
+  pane.titleNumberEl.title = t('pane.title', { n: pane.number })
+  pane.titleTextEl.textContent = name || t('pane.untitled')
+  // Four panes across leave the header no room for the label, which then
+  // ellipsises away entirely; the tooltip is how it stays recoverable.
+  pane.titleTextEl.title = `${t('pane.title', { n: pane.number })} — ${pane.titleTextEl.textContent}`
+  pane.dirtyEl.classList.toggle('hidden', !pane.dirty)
+  pane.deleteBtn.disabled = !pane.docId
+  refreshPaneExport(pane)
+}
+
+// Exporting an empty editor would only raise a save dialog for nothing.
+function refreshPaneExport(pane) {
+  if (!pane.editor) return
+  pane.exportBtn.disabled = getPaneText(pane).trim() === ''
+}
+
+function renumberPanes() {
+  panes.forEach((pane, index) => {
+    pane.number = index + 1
+    refreshPaneTitle(pane)
+  })
+  layoutSplitters(groups[activeGroupIndex])
+}
+
+function setPaneStatus(pane, message = '', kind = '') {
+  pane.statusEl.textContent = message
+  pane.statusEl.className = `pane-status status ${kind}`
+}
+
+function setPaneDirty(pane, dirty) {
+  pane.dirty = dirty
+  if (dirty) setPaneStatus(pane, t('status.unsaved'), 'warn')
+  refreshPaneTitle(pane)
+}
+
+// --- Splitters between panes ---
+// Panes are sized by flex-grow weight from a zero basis. A drag first pins
+// every pane's weight to its current pixel width (so nothing else moves), then
+// trades width between exactly the two neighbours of the splitter — the sum of
+// the two stays the same, which is what makes the middle panes behave like the
+// first one.
+
+const PANE_MIN_WIDTH = 300
+
+function layoutSplitters(group) {
+  if (!group) return
+  group.container.querySelectorAll(':scope > .pane-splitter').forEach((el) => el.remove())
+  group.panes.forEach((pane, index) => {
+    if (index === 0) return
+    const splitter = document.createElement('div')
+    splitter.className = 'pane-splitter'
+    splitter.title = t('pane.splitterTitle')
+    group.container.insertBefore(splitter, pane.root)
+    attachSplitter(splitter, group, group.panes[index - 1], pane)
+  })
+}
+
+function pinPaneWeights(group) {
+  // Every width is measured before any is written: writing one re-lays out the
+  // row, and reading the next pane after that would measure the shifted size.
+  const widths = group.panes.map((pane) => pane.root.getBoundingClientRect().width)
+  group.panes.forEach((pane, index) => {
+    pane.root.style.flexGrow = String(widths[index])
+  })
+}
+
+function attachSplitter(splitter, group, left, right) {
+  splitter.addEventListener('mousedown', (e) => {
+    e.preventDefault()
+    pinPaneWeights(group)
+    const startX = e.clientX
+    const leftWidth = left.root.getBoundingClientRect().width
+    const rightWidth = right.root.getBoundingClientRect().width
+    const total = leftWidth + rightWidth
+    document.body.classList.add('resizing')
+    splitter.classList.add('dragging')
+
+    function onMove(ev) {
+      const newLeft = Math.min(total - PANE_MIN_WIDTH, Math.max(PANE_MIN_WIDTH, leftWidth + ev.clientX - startX))
+      left.root.style.flexGrow = String(newLeft)
+      right.root.style.flexGrow = String(total - newLeft)
+    }
+    function onUp() {
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+      document.body.classList.remove('resizing')
+      splitter.classList.remove('dragging')
+    }
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+  })
+  splitter.addEventListener('dblclick', () => {
+    for (const pane of group.panes) pane.root.style.flexGrow = ''
+  })
+}
+
+// --- Drag and drop: sidebar documents onto panes ---
+
+function isDocDrag(event) {
+  return event.dataTransfer?.types.includes(DOC_MIME)
+}
+
+function clearDropTargets() {
+  document.querySelectorAll('.drop-target').forEach((el) => el.classList.remove('drop-target'))
+}
+
+// Capture phase on the pane: the editor inside handles text drops itself, and
+// would otherwise paste the document id into the JSON.
+function attachPaneDrop(pane) {
+  const { root } = pane
+  root.addEventListener(
+    'dragover',
+    (event) => {
+      if (!isDocDrag(event)) return
+      event.preventDefault()
+      event.stopPropagation()
+      event.dataTransfer.dropEffect = 'copy'
+      root.classList.add('drop-target')
+    },
+    true,
+  )
+  root.addEventListener(
+    'dragleave',
+    (event) => {
+      if (!root.contains(event.relatedTarget)) root.classList.remove('drop-target')
+    },
+    true,
+  )
+  root.addEventListener(
+    'drop',
+    (event) => {
+      if (!isDocDrag(event)) return
+      event.preventDefault()
+      event.stopPropagation()
+      clearDropTargets()
+      openDocInPane(pane, event.dataTransfer.getData(DOC_MIME))
+    },
+    true,
+  )
+}
+
+// Dropping on the empty strip next to the panes opens a new editor.
+function attachContainerDrop(container) {
+  container.addEventListener('dragover', (event) => {
+    if (!isDocDrag(event) || event.target !== container) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'copy'
+  })
+  container.addEventListener('drop', async (event) => {
+    if (!isDocDrag(event) || event.target !== container) return
+    event.preventDefault()
+    clearDropTargets()
+    const pane = createPane()
+    await openDocInPane(pane, event.dataTransfer.getData(DOC_MIME))
+  })
+}
+
+document.addEventListener('dragend', clearDropTargets)
+
+// Editor font size. This is the *content* size only — the editor's own toolbar
+// and the app around it keep their size, the way an editor's font setting
+// behaves rather than a browser zoom. (Window-wide zoom lives in the View menu.)
+const FONT_SIZE_MIN = 10
+const FONT_SIZE_MAX = 24
+const FONT_SIZE_DEFAULT = 14
+
+// The last size chosen anywhere becomes the starting size for panes opened
+// afterwards, so the preference sticks without being a global setting.
+let lastFontSize = clampFontSize(Number(localStorage.getItem('editorFontSize')) || FONT_SIZE_DEFAULT)
+
+function clampFontSize(size) {
+  return Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(size)))
+}
+
+/**
+ * vanilla-jsoneditor sizes its content from two CSS variables — `-mono` for
+ * text mode and the code font, the other for tree mode — whose defaults are
+ * 14px and 16px. Setting them on the pane's own container keeps the change
+ * scoped to that editor; the ratio between them is preserved so tree mode
+ * stays proportional to text mode.
+ */
+function applyEditorFontSize(el, size) {
+  el.style.setProperty('--jse-font-size-mono', `${size}px`)
+  el.style.setProperty('--jse-font-size', `${Math.round((size * 8) / 7)}px`)
+}
+
+function attachZoom(pane, root) {
+  const editorEl = root.querySelector('.pane-editor')
+  const outBtn = root.querySelector('.zoom-out')
+  const inBtn = root.querySelector('.zoom-in')
+  const valueBtn = root.querySelector('.zoom-value')
+
+  pane.setFontSize = (size) => {
+    pane.fontSize = clampFontSize(size)
+    applyEditorFontSize(editorEl, pane.fontSize)
+    valueBtn.textContent = pane.fontSize
+    outBtn.disabled = pane.fontSize <= FONT_SIZE_MIN
+    inBtn.disabled = pane.fontSize >= FONT_SIZE_MAX
+    lastFontSize = pane.fontSize
+    localStorage.setItem('editorFontSize', String(pane.fontSize))
+  }
+
+  outBtn.addEventListener('click', () => pane.setFontSize(pane.fontSize - 1))
+  inBtn.addEventListener('click', () => pane.setFontSize(pane.fontSize + 1))
+  valueBtn.addEventListener('click', () => pane.setFontSize(FONT_SIZE_DEFAULT))
+
+  // Ctrl/Cmd + wheel over the editor, the gesture every editor has. Passive
+  // has to be off or the scroll cannot be cancelled.
+  editorEl.addEventListener(
+    'wheel',
+    (event) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      pane.setFontSize(pane.fontSize + (event.deltaY < 0 ? 1 : -1))
+    },
+    { passive: false },
+  )
+
+  pane.setFontSize(lastFontSize)
+}
+
+function createPane() {
+  const group = groups[activeGroupIndex]
+  const root = document.createElement('div')
+  root.className = 'pane'
+  root.innerHTML = `
+    <div class="pane-drop-hint"></div>
+    <div class="pane-header">
+      <span class="pane-title">
+        <span class="pane-number"></span>
+        <span class="pane-title-text"></span>
+        <span class="pane-dirty hidden"></span>
+      </span>
+      <span class="pane-zoom">
+        <button type="button" class="zoom-btn zoom-out" data-i18n-title="zoom.out" title="${t('zoom.out')}">−</button>
+        <button type="button" class="zoom-value" data-i18n-title="zoom.reset" title="${t('zoom.reset')}"></button>
+        <button type="button" class="zoom-btn zoom-in" data-i18n-title="zoom.in" title="${t('zoom.in')}">+</button>
+      </span>
+      <span class="pane-header-actions">
+        <button type="button" class="icon-btn pane-new" data-i18n-title="pane.newTitle" title="${t('pane.newTitle')}">${ICONS.newFile}</button>
+        <button type="button" class="icon-btn pane-export" data-i18n-title="pane.exportTitle" title="${t('pane.exportTitle')}">${ICONS.download}</button>
+        <button type="button" class="icon-btn danger pane-delete-btn" data-i18n-title="pane.deleteTitle" title="${t('pane.deleteTitle')}">${ICONS.trash}</button>
+        <button type="button" class="btn pane-save" data-i18n-title="pane.saveTitle" title="${t('pane.saveTitle')}">${ICONS.save}<span data-i18n="common.save">${t('common.save')}</span></button>
+        <span class="pane-header-sep"></span>
+        <button type="button" class="icon-btn pane-close-btn" data-i18n-title="pane.closeTitle" title="${t('pane.closeTitle')}">${ICONS.close}</button>
+      </span>
+    </div>
+    <div class="pane-meta">
+      <span class="pane-status status"></span>
+    </div>
+    <div class="pane-editor"></div>
+  `
+  root.querySelector('.pane-drop-hint').textContent = t('pane.dropHint')
+
+  // A pane added after the others were resized joins at their average
+  // width, instead of at weight 1 next to weights in the hundreds.
+  const weights = group.panes.map((p) => Number(p.root.style.flexGrow)).filter(Boolean)
+  if (weights.length) root.style.flexGrow = String(weights.reduce((a, b) => a + b, 0) / weights.length)
+  group.container.appendChild(root)
+
+  const metaEl = root.querySelector('.pane-meta')
+  const statusEl = root.querySelector('.pane-status')
+  const nameField = createEditableField('field.name', 'field.namePlaceholder', 'pane-name')
+  const folderField = createEditableField('field.folder', 'field.folderPlaceholder', 'pane-folder')
+  const tagsField = createEditableField('field.tags', 'field.tagsPlaceholder', 'pane-tags')
+  metaEl.insertBefore(nameField.wrapper, statusEl)
+  metaEl.insertBefore(folderField.wrapper, statusEl)
+  metaEl.insertBefore(tagsField.wrapper, statusEl)
+
+  const pane = {
+    number: 0,
+    docId: null,
+    dirty: false,
+    root,
+    nameInput: nameField.input,
+    folderInput: folderField.input,
+    tagsInput: tagsField.input,
+    statusEl,
+    titleNumberEl: root.querySelector('.pane-number'),
+    titleTextEl: root.querySelector('.pane-title-text'),
+    dirtyEl: root.querySelector('.pane-dirty'),
+    deleteBtn: root.querySelector('.pane-delete-btn'),
+    exportBtn: root.querySelector('.pane-export'),
+    closeBtn: root.querySelector('.pane-close-btn'),
+    refreshFieldDisplays: () => {
+      nameField.refreshDisplay()
+      folderField.refreshDisplay()
+      tagsField.refreshDisplay()
+      refreshPaneTitle(pane)
+    },
+  }
+
+  let suppressDirty = true
+  pane.editor = createJSONEditor({
+    target: root.querySelector('.pane-editor'),
+    props: {
+      content: { text: '' },
+      mode: 'text',
+      onChange: () => {
+        refreshPaneExport(pane)
+        if (suppressDirty) return
+        setPaneDirty(pane, true)
+      },
+    },
+  })
+  suppressDirty = false
+  pane.setEditorText = (text) => {
+    suppressDirty = true
+    pane.editor.update({ text: text ?? '' })
+    suppressDirty = false
+    refreshPaneExport(pane)
+  }
+
+  attachAutocomplete(pane.folderInput, () => knownFolders, { icon: 'folder' })
+  attachAutocomplete(pane.tagsInput, () => knownTags, { multi: true, icon: 'tag' })
+  for (const input of [pane.nameInput, pane.folderInput, pane.tagsInput]) {
+    input.addEventListener('input', () => setPaneDirty(pane, true))
+  }
+  pane.nameInput.addEventListener('input', () => renderGroupTabs())
+
+  root.addEventListener('focusin', () => {
+    lastFocusedPane = pane
+  })
+  pane.closeBtn.addEventListener('click', () => closePane(pane))
+  root.querySelector('.pane-new').addEventListener('click', () => resetPane(pane))
+  root.querySelector('.pane-save').addEventListener('click', () => savePane(pane))
+  pane.deleteBtn.addEventListener('click', () => deletePane(pane))
+  // Deliberately exports what is on screen rather than the stored copy — the
+  // same choice the compare dialog makes. The sidebar's row icon is the one
+  // that writes what is saved.
+  root.querySelector('.pane-export').addEventListener('click', async () => {
+    if (getPaneText(pane).trim() === '') return
+    try {
+      const result = await exportTextToFile(pane.nameInput.value.trim(), getPaneText(pane))
+      if (!result.cancelled) showToast(t('status.exported'), 'download')
+    } catch (err) {
+      setPaneStatus(pane, t('export.failed', { error: err.message }), 'error')
+    }
+  })
+  attachZoom(pane, root)
+  attachPaneDrop(pane)
+
+  panes.push(pane)
+  renumberPanes()
+  updateCloseButtons()
+  renderGroupTabs()
+  return pane
+}
+
+function updateCloseButtons() {
+  const disable = panes.length <= 1
+  for (const pane of panes) {
+    pane.closeBtn.disabled = disable
+  }
+  const disableRemove = panes.length <= 2
+  removePaneBtn.disabled = disableRemove
+  removePaneMenuBtn.disabled = disableRemove
+  compareBtn.disabled = panes.length < 2
+}
+
+// The comparison dialog only ever sees a snapshot of what is on screen, so it
+// diffs unsaved edits too — which is the point of comparing editors rather
+// than stored documents.
+compareBtn.addEventListener('click', () => {
+  openCompare(
+    panes.map((pane) => ({
+      label: t('pane.title', { n: pane.number }),
+      name: pane.nameInput.value.trim(),
+      text: getPaneText(pane),
+    })),
+  )
+})
+
+async function closePane(pane) {
+  if (panes.length <= 1) return
+  await pane.editor.destroy()
+  pane.root.remove()
+  panes.splice(panes.indexOf(pane), 1)
+  selectedPanesForRemoval.delete(pane)
+  if (lastFocusedPane === pane) lastFocusedPane = null
+  renumberPanes()
+  updateCloseButtons()
+  renderGroupTabs()
+  refreshList()
+}
+
+function showRemovePaneMenu() {
+  const menu = document.createElement('div')
+  menu.className = 'remove-pane-menu'
+
+  for (const pane of panes) {
+    const label = document.createElement('label')
+    label.className = 'remove-pane-item'
+    const checkbox = document.createElement('input')
+    checkbox.type = 'checkbox'
+    checkbox.checked = selectedPanesForRemoval.has(pane)
+    checkbox.addEventListener('change', () => {
+      if (checkbox.checked) selectedPanesForRemoval.add(pane)
+      else selectedPanesForRemoval.delete(pane)
+    })
+    const text = document.createElement('span')
+    const name = pane.nameInput.value.trim()
+    text.textContent = `${t('pane.title', { n: pane.number })}${name ? ` — ${name}` : ''}`
+    label.append(checkbox, text)
+    menu.appendChild(label)
+  }
+
+  const sep = document.createElement('div')
+  sep.className = 'menu-sep'
+  menu.appendChild(sep)
+  menu.appendChild(
+    menuItem({
+      icon: 'close',
+      label: t('common.clear'),
+      onClick: () => {
+        selectedPanesForRemoval.clear()
+        showRemovePaneMenu()
+      },
+    }),
+  )
+
+  showPopup(menu, removePaneMenuBtn)
+}
+
+async function removeSelectedOrTrailingPanes() {
+  if (selectedPanesForRemoval.size > 0) {
+    const toRemove = panes.filter((pane) => selectedPanesForRemoval.has(pane))
+    for (const pane of toRemove) {
+      await closePane(pane)
+    }
+  } else {
+    while (panes.length > 2) {
+      await closePane(panes[panes.length - 1])
+    }
+  }
+  closePopup()
+}
+
+removePaneMenuBtn.addEventListener('click', () => {
+  if (activePopup?.anchor === removePaneMenuBtn) closePopup()
+  else showRemovePaneMenu()
+})
+
+removePaneBtn.addEventListener('click', removeSelectedOrTrailingPanes)
+
+/**
+ * Hands one document's text to the main process, which raises the native save
+ * dialog and writes it. The window cannot touch the filesystem itself.
+ *
+ * @returns `{path}`, or `{cancelled: true}` when the dialog was dismissed.
+ */
+async function exportTextToFile(name, content) {
+  const res = await fetch('/api/documents/export-file', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, content }),
+  })
+  const body = await res.json()
+  if (!res.ok) throw new Error(body.error || res.status)
+  return body
+}
+
+function getPaneText(pane) {
+  const content = pane.editor.get()
+  return content.json !== undefined ? JSON.stringify(content.json, null, 2) : content.text
+}
+
+async function openDocInPane(pane, id) {
+  const res = await fetch(`/api/documents/${id}`)
+  if (!res.ok) return
+  const doc = await res.json()
+  pane.docId = doc.id
+  pane.nameInput.value = doc.name
+  pane.folderInput.value = doc.folder
+  pane.tagsInput.value = doc.tags.join(', ')
+  pane.setEditorText(doc.content)
+  pane.dirty = false
+  setPaneStatus(pane)
+  pane.refreshFieldDisplays()
+  renderGroupTabs()
+  refreshList()
+}
+
+async function savePane(pane) {
+  const name = pane.nameInput.value.trim()
+  if (!name) {
+    setPaneStatus(pane, t('status.nameRequired'), 'error')
+    return
+  }
+  const folder = pane.folderInput.value.trim()
+  const tags = pane.tagsInput.value
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+  const content = getPaneText(pane)
+
+  const method = pane.docId ? 'PUT' : 'POST'
+  const url = pane.docId ? `/api/documents/${pane.docId}` : '/api/documents'
+
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, folder, tags, content }),
+  })
+
+  if (!res.ok) {
+    setPaneStatus(pane, t('status.saveError'), 'error')
+    return
+  }
+
+  const saved = await res.json()
+  pane.docId = saved.id
+  pane.dirty = false
+  setPaneStatus(pane, t('status.saved'), 'ok')
+  refreshPaneTitle(pane)
+  showToast(t('toast.saved', { name }), 'check')
+  renderGroupTabs()
+  await refreshFilters()
+  await refreshList()
+}
+
+function clearPaneDoc(pane, statusMessage = '') {
+  pane.docId = null
+  pane.dirty = false
+  pane.nameInput.value = ''
+  pane.folderInput.value = ''
+  pane.tagsInput.value = ''
+  pane.setEditorText('')
+  setPaneStatus(pane, statusMessage)
+  pane.refreshFieldDisplays()
+  renderGroupTabs()
+}
+
+function resetPane(pane) {
+  clearPaneDoc(pane)
+  refreshList()
+}
+
+async function deletePane(pane) {
+  if (!pane.docId) return
+  if (!confirm(t('doc.confirmDeleteGeneric'))) return
+  await fetch(`/api/documents/${pane.docId}`, { method: 'DELETE' })
+  clearPaneDoc(pane)
+  await refreshFilters()
+  await refreshList()
+}
+
+/**
+ * Rewrites one stored document's folder or tags (what a drop onto the folder
+ * tree or a tag chip does), and keeps any editor showing it in step.
+ */
+async function updateDocMeta(id, mutate) {
+  const res = await fetch(`/api/documents/${id}`)
+  if (!res.ok) return null
+  const doc = await res.json()
+  const next = mutate({ name: doc.name, folder: doc.folder, tags: [...doc.tags], content: doc.content })
+  const put = await fetch(`/api/documents/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(next),
+  })
+  if (!put.ok) return null
+  for (const group of groups) {
+    for (const pane of group.panes) {
+      if (pane.docId !== id) continue
+      pane.folderInput.value = next.folder
+      pane.tagsInput.value = next.tags.join(', ')
+      pane.refreshFieldDisplays()
+    }
+  }
+  await refreshFilters()
+  await refreshList()
+  return next
+}
+
+// --- Sidebar: filters ---
+
+function buildFolderTree(folders) {
+  const root = { children: {} }
+  for (const folder of folders) {
+    const parts = folder.split('/').filter(Boolean)
+    let node = root
+    const pathAcc = []
+    for (const part of parts) {
+      pathAcc.push(part)
+      node.children ??= {}
+      node.children[part] ??= { path: pathAcc.join('/'), children: undefined }
+      node = node.children[part]
+    }
+  }
+  return root
+}
+
+/** Documents in a folder or anywhere below it. */
+function folderCount(path) {
+  return allDocs.filter((doc) => doc.folder === path || doc.folder.startsWith(`${path}/`)).length
+}
+
+function toggleFolderFilter(path) {
+  if (state.folders.has(path)) state.folders.delete(path)
+  else state.folders.add(path)
+  refreshFilters()
+  refreshList()
+}
+
+function toggleTagFilter(tag) {
+  if (state.tags.has(tag)) state.tags.delete(tag)
+  else state.tags.add(tag)
+  refreshFilters()
+  refreshList()
+}
+
+// A document dragged from the list can be dropped on a folder (moves it
+// there) or on a tag (adds the tag).
+function attachMetaDrop(el, onDrop) {
+  el.addEventListener('dragover', (event) => {
+    if (!isDocDrag(event)) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = 'move'
+    el.classList.add('drop-target')
+  })
+  el.addEventListener('dragleave', (event) => {
+    if (!el.contains(event.relatedTarget)) el.classList.remove('drop-target')
+  })
+  el.addEventListener('drop', (event) => {
+    if (!isDocDrag(event)) return
+    event.preventDefault()
+    clearDropTargets()
+    onDrop(event.dataTransfer.getData(DOC_MIME))
+  })
+}
+
+function renderFolderNode(node, container) {
+  if (!node.children) return
+  const ul = document.createElement('ul')
+  ul.className = 'folder-tree'
+  const entries = Object.entries(node.children).sort(([a], [b]) => a.localeCompare(b))
+  for (const [name, child] of entries) {
+    const li = document.createElement('li')
+    li.className = 'folder-node' + (collapsedFolders.has(child.path) ? ' collapsed' : '')
+    const row = document.createElement('div')
+    row.className = 'folder-row' + (state.folders.has(child.path) ? ' active' : '')
+    row.title = `${child.path}\n${t('sidebar.dropToFolder')}`
+    const hasChildren = Boolean(child.children)
+    row.innerHTML = `
+      <button type="button" class="folder-caret${hasChildren ? '' : ' leaf'}">${ICONS.chevron}</button>
+      <span class="folder-icon">${ICONS.folder}</span>
+      <span class="folder-name"></span>
+      <span class="count-badge">${folderCount(child.path)}</span>`
+    row.querySelector('.folder-name').textContent = name
+    row.querySelector('.folder-caret').addEventListener('click', (event) => {
+      event.stopPropagation()
+      const collapsed = li.classList.toggle('collapsed')
+      if (collapsed) collapsedFolders.add(child.path)
+      else collapsedFolders.delete(child.path)
+      localStorage.setItem('collapsedFolders', JSON.stringify([...collapsedFolders]))
+    })
+    row.addEventListener('click', () => toggleFolderFilter(child.path))
+    attachMetaDrop(row, async (docId) => {
+      const next = await updateDocMeta(docId, (doc) => ({ ...doc, folder: child.path }))
+      if (next) showToast(t('toast.moved', { name: next.name, folder: child.path }), 'folder')
+    })
+    li.appendChild(row)
+    renderFolderNode(child, li)
+    ul.appendChild(li)
+  }
+  container.appendChild(ul)
+}
+
+function renderTags() {
+  tagListEl.innerHTML = ''
+  if (!knownTags.length) {
+    tagListEl.innerHTML = `<div class="side-empty">${escapeHtml(t('sidebar.noTags'))}</div>`
+    return
+  }
+  const counts = new Map()
+  for (const doc of allDocs) for (const tag of doc.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1)
+  const sorted = [...knownTags].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b))
+  // Active tags always stay visible, even past the cut-off.
+  const visible = tagsExpanded
+    ? sorted
+    : sorted.filter((tag, index) => index < TAG_PREVIEW_LIMIT || state.tags.has(tag))
+
+  for (const tag of visible) {
+    const chip = document.createElement('button')
+    chip.type = 'button'
+    chip.className = 'tag-chip' + (state.tags.has(tag) ? ' active' : '')
+    chip.title = t('sidebar.dropToTag')
+    chip.innerHTML = `<span></span><span class="count-badge">${counts.get(tag) ?? 0}</span>`
+    chip.firstElementChild.textContent = tag
+    chip.addEventListener('click', () => toggleTagFilter(tag))
+    attachMetaDrop(chip, async (docId) => {
+      const next = await updateDocMeta(docId, (doc) => ({
+        ...doc,
+        tags: doc.tags.includes(tag) ? doc.tags : [...doc.tags, tag],
+      }))
+      if (next) showToast(t('toast.tagged', { name: next.name, tag }), 'tag')
+    })
+    tagListEl.appendChild(chip)
+  }
+
+  const hidden = sorted.length - visible.length
+  if (hidden > 0 || tagsExpanded) {
+    const more = document.createElement('button')
+    more.type = 'button'
+    more.className = 'tag-more'
+    more.textContent = tagsExpanded ? t('tags.less') : t('tags.more', { count: hidden })
+    more.addEventListener('click', () => {
+      tagsExpanded = !tagsExpanded
+      renderTags()
+    })
+    tagListEl.appendChild(more)
+  }
+}
+
+function renderActiveFilters() {
+  activeFiltersEl.innerHTML = ''
+  const total = state.folders.size + state.tags.size
+  activeFiltersEl.classList.toggle('hidden', total === 0)
+  folderActiveCountEl.textContent = state.folders.size
+  folderActiveCountEl.classList.toggle('hidden', state.folders.size === 0)
+  tagActiveCountEl.textContent = state.tags.size
+  tagActiveCountEl.classList.toggle('hidden', state.tags.size === 0)
+  clearFoldersBtn.classList.toggle('hidden', state.folders.size === 0)
+  clearTagsBtn.classList.toggle('hidden', state.tags.size === 0)
+  if (!total) return
+
+  const pill = (kind, value, onRemove) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = `filter-pill ${kind}`
+    btn.title = t('filters.remove')
+    btn.innerHTML = `${ICONS[kind]}<span class="filter-pill-label"></span><span class="filter-pill-remove">${ICONS.close}</span>`
+    btn.querySelector('.filter-pill-label').textContent = value
+    btn.addEventListener('click', onRemove)
+    activeFiltersEl.appendChild(btn)
+  }
+  for (const folder of state.folders) pill('folder', folder, () => toggleFolderFilter(folder))
+  for (const tag of state.tags) pill('tag', tag, () => toggleTagFilter(tag))
+
+  if (total > 1) {
+    const clearAll = document.createElement('button')
+    clearAll.type = 'button'
+    clearAll.className = 'clear-all-link'
+    clearAll.textContent = t('filters.clearAll')
+    clearAll.addEventListener('click', clearAllFilters)
+    activeFiltersEl.appendChild(clearAll)
+  }
+}
+
+function clearAllFilters() {
+  state.folders.clear()
+  state.tags.clear()
+  refreshFilters()
+  refreshList()
+}
+
+async function refreshFilters() {
+  const [folders, tags, docs] = await Promise.all([
+    fetch('/api/documents/folders').then((r) => r.json()),
+    fetch('/api/documents/tags').then((r) => r.json()),
+    fetch('/api/documents').then((r) => r.json()),
+  ])
+
+  knownFolders = folders
+  knownTags = tags
+  allDocs = docs
+
+  // A filter left over from a folder or tag that no longer exists would
+  // silently hide everything.
+  const folderTree = buildFolderTree(folders)
+  const allFolderPaths = new Set()
+  ;(function walk(node) {
+    for (const child of Object.values(node.children ?? {})) {
+      allFolderPaths.add(child.path)
+      walk(child)
+    }
+  })(folderTree)
+  for (const f of [...state.folders]) if (!allFolderPaths.has(f)) state.folders.delete(f)
+  for (const tag of [...state.tags]) if (!tags.includes(tag)) state.tags.delete(tag)
+
+  folderListEl.innerHTML = ''
+  if (folders.length) renderFolderNode(folderTree, folderListEl)
+  else folderListEl.innerHTML = `<div class="side-empty">${escapeHtml(t('sidebar.noFolders'))}</div>`
+
+  renderTags()
+  renderActiveFilters()
+}
+
+// --- Sidebar: list ---
+
+function paneLabel(index) {
+  if (panes.length === 2) return index === 0 ? t('pane.openLeft') : t('pane.openRight')
+  return t('pane.openIn', { n: panes[index].number })
+}
+
+function showOpenMenu(li, docId, event) {
+  const menu = document.createElement('div')
+  menu.className = 'open-menu'
+  panes.forEach((pane, index) => {
+    const name = pane.nameInput.value.trim()
+    menu.appendChild(
+      menuItem({
+        icon: 'file',
+        label: paneLabel(index),
+        hint: name || t('pane.untitled'),
+        onClick: () => openDocInPane(pane, docId),
+      }),
+    )
+  })
+  const sep = document.createElement('div')
+  sep.className = 'menu-sep'
+  menu.appendChild(sep)
+  menu.appendChild(
+    menuItem({
+      icon: 'columnsPlus',
+      label: t('pane.openNew'),
+      onClick: async () => {
+        const pane = createPane()
+        await openDocInPane(pane, docId)
+      },
+    }),
+  )
+  const rect = li.getBoundingClientRect()
+  const x = event?.clientX ?? rect.left + 24
+  showPopup(menu, li, { at: { left: x, right: x, top: rect.top, bottom: rect.bottom } })
+}
+
+function showSortMenu() {
+  const menu = document.createElement('div')
+  for (const key of ['created', 'updated', 'name']) {
+    menu.appendChild(
+      menuItem({
+        icon: sortOrder === key ? 'check' : null,
+        label: t(`sort.${key}`),
+        checked: sortOrder === key,
+        onClick: () => {
+          sortOrder = key
+          localStorage.setItem('sortOrder', key)
+          refreshList()
+        },
+      }),
+    )
+  }
+  showPopup(menu, sortBtn, { align: 'end' })
+}
+
+sortBtn.addEventListener('click', () => {
+  if (activePopup?.anchor === sortBtn) closePopup()
+  else showSortMenu()
+})
+
+function sortDocs(docs) {
+  const sorted = [...docs]
+  if (sortOrder === 'name') sorted.sort((a, b) => a.name.localeCompare(b.name, lang))
+  else if (sortOrder === 'updated') sorted.sort((a, b) => (b.updated_at ?? '').localeCompare(a.updated_at ?? ''))
+  return sorted
+}
+
+// The documents the list currently shows (after search and filters) — what
+// "Select all" selects.
+let listedDocs = []
+
+function allListedSelected() {
+  return listedDocs.length > 0 && listedDocs.every((doc) => selectedDocIds.has(doc.id))
+}
+
+function updateSelectionBar() {
+  const count = selectedDocIds.size
+  // In select mode the bar stays up even with nothing picked, so "Select all"
+  // is reachable before the first click.
+  selectionBarEl.classList.toggle('hidden', count === 0 && !selectMode)
+  selectionCountEl.textContent = t('selection.count', { count })
+  selectAllBtn.textContent = allListedSelected() ? t('selection.deselectAll') : t('selection.selectAll')
+  selectAllBtn.disabled = listedDocs.length === 0
+  deleteSelectedBtn.textContent = t('selection.delete', { count })
+  deleteSelectedBtn.disabled = count === 0
+  openNewWindowBtn.disabled = count === 0
+
+  selectionOpenListEl.innerHTML = ''
+  for (const id of selectedDocIds) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'selection-open-item'
+    btn.innerHTML = `${ICONS.file}<span></span>`
+    btn.querySelector('span').textContent = selectedDocNames.get(id) || ''
+    btn.addEventListener('click', () => {
+      openDocsInNewGroup([id])
+    })
+    selectionOpenListEl.appendChild(btn)
+  }
+}
+
+function toggleSelected(id, li, name) {
+  if (selectedDocIds.has(id)) {
+    selectedDocIds.delete(id)
+    selectedDocNames.delete(id)
+  } else {
+    selectedDocIds.add(id)
+    selectedDocNames.set(id, name)
+  }
+  const checkbox = li.querySelector('.doc-select-checkbox')
+  if (checkbox) checkbox.checked = selectedDocIds.has(id)
+  li.classList.toggle('selected', selectedDocIds.has(id))
+  updateSelectionBar()
+}
+
+function clearSelection() {
+  selectedDocIds.clear()
+  selectedDocNames.clear()
+  docListEl.querySelectorAll('.doc-item.selected').forEach((el) => el.classList.remove('selected'))
+  docListEl.querySelectorAll('.doc-select-checkbox').forEach((el) => {
+    el.checked = false
+  })
+  updateSelectionBar()
+}
+
+selectAllBtn.addEventListener('click', () => {
+  if (allListedSelected()) {
+    clearSelection()
+    return
+  }
+  for (const doc of listedDocs) {
+    selectedDocIds.add(doc.id)
+    selectedDocNames.set(doc.id, doc.name)
+  }
+  docListEl.querySelectorAll('.doc-item').forEach((li) => {
+    li.classList.add('selected')
+    const checkbox = li.querySelector('.doc-select-checkbox')
+    if (checkbox) checkbox.checked = true
+  })
+  updateSelectionBar()
+})
+
+deleteSelectedBtn.addEventListener('click', async () => {
+  const ids = [...selectedDocIds]
+  if (!ids.length) return
+  if (!confirm(t('selection.confirmDelete', { count: ids.length }))) return
+  await Promise.all(ids.map((id) => fetch(`/api/documents/${id}`, { method: 'DELETE' })))
+  const gone = new Set(ids)
+  for (const group of groups) {
+    for (const pane of group.panes) {
+      if (gone.has(pane.docId)) clearPaneDoc(pane, t('status.deleted'))
+    }
+  }
+  clearSelection()
+  await refreshFilters()
+  await refreshList()
+  showToast(t('selection.deleted', { count: ids.length }), 'trash')
+})
+
+openNewWindowBtn.addEventListener('click', () => {
+  openDocsInNewGroup([...selectedDocIds])
+  clearSelection()
+})
+
+selectModeBtn.addEventListener('click', () => {
+  selectMode = !selectMode
+  selectModeBtn.classList.toggle('active', selectMode)
+  if (!selectMode) {
+    clearSelection()
+  }
+  updateSelectionBar()
+  refreshList()
+})
+
+detailsToggleBtn.addEventListener('click', () => {
+  showDetails = !showDetails
+  localStorage.setItem('showDetails', showDetails ? '1' : '0')
+  detailsToggleBtn.classList.toggle('active', showDetails)
+  refreshList()
+})
+detailsToggleBtn.classList.toggle('active', showDetails)
+
+clearFoldersBtn.addEventListener('click', () => {
+  state.folders.clear()
+  refreshFilters()
+  refreshList()
+})
+
+clearTagsBtn.addEventListener('click', () => {
+  state.tags.clear()
+  refreshFilters()
+  refreshList()
+})
+
+clearSelectionBtn.addEventListener('click', () => {
+  // Cancel leaves select mode too; otherwise the bar would just stay up empty.
+  if (selectMode) selectModeBtn.click()
+  else clearSelection()
+})
+
+/** Selected folders plus everything nested under them. */
+function expandedFolderFilter() {
+  const result = new Set()
+  for (const folder of state.folders) {
+    result.add(folder)
+    for (const known of knownFolders) if (known.startsWith(`${folder}/`)) result.add(known)
+  }
+  return [...result]
+}
+
+function renderEmptyList() {
+  const filtered = Boolean(state.search) || state.folders.size > 0 || state.tags.size > 0
+  const li = document.createElement('li')
+  li.className = 'doc-list-empty'
+  li.innerHTML = `${filtered ? ICONS.search : ICONS.file}<div class="doc-list-empty-title"></div>`
+  li.querySelector('.doc-list-empty-title').textContent = filtered ? t('files.noMatch') : t('files.empty')
+  if (filtered) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'btn btn-sm'
+    btn.textContent = t('filters.clearAll')
+    btn.addEventListener('click', () => {
+      searchInput.value = ''
+      state.search = ''
+      clearAllFilters()
+    })
+    li.appendChild(btn)
+  } else {
+    const hint = document.createElement('div')
+    hint.textContent = t('files.emptyHint')
+    li.appendChild(hint)
+  }
+  docListEl.appendChild(li)
+}
+
+let refreshToken = 0
+
+async function refreshList() {
+  const params = new URLSearchParams()
+  if (state.search) {
+    params.set('search', state.search)
+    params.set('fields', state.searchFields.join(','))
+  }
+  if (state.folders.size) params.set('folders', expandedFolderFilter().join(','))
+  if (state.tags.size) params.set('tags', [...state.tags].join(','))
+
+  // Several refreshes can be in flight (typing, a filter click, a save);
+  // only the newest one gets to draw.
+  const token = ++refreshToken
+  const docs = sortDocs(await fetch(`/api/documents?${params}`).then((r) => r.json()))
+  if (token !== refreshToken) return
+
+  fileCountEl.textContent = docs.length
+  listedDocs = docs
+  docListEl.innerHTML = ''
+  if (!docs.length) renderEmptyList()
+
+  for (const doc of docs) {
+    const openPane = panes.find((p) => p.docId === doc.id)
+    const isOpen = Boolean(openPane)
+    const isSelected = selectedDocIds.has(doc.id)
+    const li = document.createElement('li')
+    li.className = 'doc-item' + (isOpen ? ' active' : '') + (isSelected ? ' selected' : '')
+    li.draggable = true
+    li.title = t('files.dragHint')
+    li.innerHTML = `
+      <input type="checkbox" class="doc-select-checkbox${selectMode ? '' : ' hidden'}" ${isSelected ? 'checked' : ''} />
+      <span class="doc-icon${selectMode ? ' hidden' : ''}">${ICONS.file}</span>
+      <div class="doc-main">
+        <div class="doc-name">${escapeHtml(doc.name)}</div>
+        ${
+          showDetails
+            ? `<div class="doc-badges">
+                ${doc.folder ? `<span class="doc-folder-badge">${ICONS.folder}${escapeHtml(doc.folder)}</span>` : ''}
+                ${doc.tags.map((tag) => `<span class="doc-tag-badge">#${escapeHtml(tag)}</span>`).join('')}
+              </div>
+              <div class="doc-timestamps">
+                <span title="${escapeHtml(formatDate(doc.created_at))}">＋ ${formatDate(doc.created_at)}</span>
+                <span title="${escapeHtml(formatDate(doc.updated_at))}">✎ ${formatDate(doc.updated_at)}</span>
+              </div>`
+            : `<div class="doc-sub">
+                ${doc.folder ? `<span class="doc-sub-folder">${escapeHtml(doc.folder)}</span><span>·</span>` : ''}
+                <span title="${escapeHtml(formatDate(doc.updated_at))}">${relativeTime(doc.updated_at)}</span>
+              </div>`
+        }
+      </div>
+      <div class="doc-actions">
+        <button type="button" class="icon-btn open-toggle-btn" title="${isOpen ? t('doc.closeOpen') : t('doc.openRight')}">${isOpen ? ICONS.close : ICONS.plus}</button>
+        <button type="button" class="icon-btn preview-btn" title="${t('doc.preview')}">${ICONS.eye}</button>
+        <button type="button" class="icon-btn export-btn" title="${t('doc.export')}">${ICONS.download}</button>
+        <button type="button" class="icon-btn danger delete-btn" title="${t('doc.delete')}">${ICONS.trash}</button>
+      </div>
+    `
+    li.addEventListener('dragstart', (event) => {
+      closePopup()
+      event.dataTransfer.setData(DOC_MIME, doc.id)
+      event.dataTransfer.setData('text/plain', doc.name)
+      event.dataTransfer.effectAllowed = 'copyMove'
+      li.classList.add('dragging')
+    })
+    li.addEventListener('dragend', () => li.classList.remove('dragging'))
+    const checkbox = li.querySelector('.doc-select-checkbox')
+    checkbox.addEventListener('click', (e) => {
+      e.stopPropagation()
+      toggleSelected(doc.id, li, doc.name)
+    })
+    li.addEventListener('click', (e) => {
+      e.stopPropagation()
+      if (e.ctrlKey || e.metaKey || selectMode) {
+        toggleSelected(doc.id, li, doc.name)
+        return
+      }
+      if (selectedDocIds.size > 0) {
+        clearSelection()
+      }
+      if (activePopup?.anchor === li) closePopup()
+      else showOpenMenu(li, doc.id, e)
+    })
+    // Double-click: straight into the first empty editor, or a new one.
+    li.addEventListener('dblclick', async (e) => {
+      if (e.target.closest('.doc-actions') || selectMode) return
+      closePopup()
+      const target = panes.find((p) => !p.docId && !p.dirty) ?? createPane()
+      await openDocInPane(target, doc.id)
+    })
+    li.querySelector('.open-toggle-btn').addEventListener('click', async (e) => {
+      e.stopPropagation()
+      if (openPane) {
+        await closePane(openPane)
+      } else {
+        const pane = createPane()
+        await openDocInPane(pane, doc.id)
+      }
+    })
+    li.querySelector('.preview-btn').addEventListener('click', (e) => {
+      e.stopPropagation()
+      openPreview(doc)
+    })
+    li.querySelector('.export-btn').addEventListener('click', async (e) => {
+      e.stopPropagation()
+      // The stored copy, not whatever an editor happens to be showing: the
+      // list row is about the document as saved.
+      try {
+        const res = await fetch(`/api/documents/${doc.id}`)
+        if (!res.ok) throw new Error(res.status)
+        const full = await res.json()
+        const result = await exportTextToFile(full.name, full.content)
+        if (!result.cancelled) showToast(t('status.exported'), 'download')
+      } catch (err) {
+        alert(t('export.failed', { error: err.message }))
+      }
+    })
+    li.querySelector('.delete-btn').addEventListener('click', (e) => {
+      e.stopPropagation()
+      deleteDocFromList(doc)
+    })
+    docListEl.appendChild(li)
+  }
+  updateSelectionBar()
+}
+
+async function deleteDocFromList(doc) {
+  if (!confirm(t('doc.confirmDeleteNamed', { name: doc.name }))) return
+  await fetch(`/api/documents/${doc.id}`, { method: 'DELETE' })
+  for (const group of groups) {
+    for (const pane of group.panes) {
+      if (pane.docId === doc.id) clearPaneDoc(pane, t('status.deleted'))
+    }
+  }
+  selectedDocIds.delete(doc.id)
+  updateSelectionBar()
+  await refreshFilters()
+  await refreshList()
+}
+
+// --- Preview / edit modal ---
+
+function ensurePreviewEditor() {
+  if (!previewEditor) {
+    previewEditor = createJSONEditor({
+      target: $('preview-editor'),
+      props: { content: { text: '' }, mode: 'text' },
+    })
+  }
+  // The dialog has no zoom control of its own, but reading a document there in
+  // a different size than the panes use would be jarring.
+  applyEditorFontSize($('preview-editor'), lastFontSize)
+  return previewEditor
+}
+
+async function openPreview(doc) {
+  const res = await fetch(`/api/documents/${doc.id}`)
+  if (!res.ok) return
+  const full = await res.json()
+
+  previewDocId = full.id
+  previewNameInput.value = full.name
+  previewFolderInput.value = full.folder
+  previewTagsInput.value = full.tags.join(', ')
+  previewStatusEl.textContent = ''
+  ensurePreviewEditor().update({ text: full.content })
+  resetPreviewPosition()
+  previewModalEl.classList.remove('hidden')
+}
+
+function closePreview() {
+  previewModalEl.classList.add('hidden')
+  previewDocId = null
+}
+
+async function savePreview() {
+  if (!previewDocId) return
+  const name = previewNameInput.value.trim()
+  if (!name) {
+    previewStatusEl.textContent = t('status.nameRequired')
+    return
+  }
+  const folder = previewFolderInput.value.trim()
+  const tags = previewTagsInput.value
+    .split(',')
+    .map((t) => t.trim())
+    .filter(Boolean)
+  const content = previewEditor.get()
+  const contentText = content.json !== undefined ? JSON.stringify(content.json, null, 2) : content.text
+
+  const res = await fetch(`/api/documents/${previewDocId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, folder, tags, content: contentText }),
+  })
+
+  if (!res.ok) {
+    previewStatusEl.textContent = t('status.saveError')
+    return
+  }
+
+  previewStatusEl.textContent = t('status.saved')
+  await refreshFilters()
+  await refreshList()
+}
+
+attachAutocomplete(previewFolderInput, () => knownFolders, { icon: 'folder' })
+attachAutocomplete(previewTagsInput, () => knownTags, { multi: true, icon: 'tag' })
+
+previewSaveBtn.addEventListener('click', savePreview)
+previewCloseBtn.addEventListener('click', closePreview)
+// --- Dragging the preview dialog by its header ---
+
+const previewDialogEl = previewModalEl.querySelector('.modal')
+const previewHeaderEl = previewModalEl.querySelector('.modal-header')
+let previewOffsetX = 0
+let previewOffsetY = 0
+let previewDrag = null
+
+function resetPreviewPosition() {
+  previewOffsetX = 0
+  previewOffsetY = 0
+  previewDialogEl.style.transform = ''
+}
+
+// Translating keeps the dialog's flex centring intact, so reopening it after
+// a drag lands back in the middle with a single style reset.
+previewHeaderEl.addEventListener('mousedown', (e) => {
+  if (e.target.closest('button')) return
+  e.preventDefault()
+  const rect = previewDialogEl.getBoundingClientRect()
+  previewDrag = {
+    grabX: e.clientX - previewOffsetX,
+    grabY: e.clientY - previewOffsetY,
+    left: rect.left - previewOffsetX,
+    top: rect.top - previewOffsetY,
+    width: rect.width,
+  }
+})
+
+document.addEventListener('mousemove', (e) => {
+  if (!previewDrag) return
+  const { grabX, grabY, left, top, width } = previewDrag
+  // Keep a strip of the dialog on screen so it can always be grabbed again.
+  const margin = 120
+  const x = Math.min(Math.max(e.clientX - grabX, margin - left - width), window.innerWidth - margin - left)
+  const y = Math.min(Math.max(e.clientY - grabY, -top), window.innerHeight - 40 - top)
+  previewOffsetX = x
+  previewOffsetY = y
+  previewDialogEl.style.transform = `translate(${x}px, ${y}px)`
+})
+
+document.addEventListener('mouseup', () => {
+  previewDrag = null
+})
+
+// Only a click that both started and ended on the backdrop closes the
+// preview. Without the mousedown check, dragging to select text inside the
+// editor and releasing outside the dialog counts as a backdrop click — which
+// is easy to do by accident once a document is long enough to scroll.
+let previewPressStartedOnBackdrop = false
+previewModalEl.addEventListener('mousedown', (e) => {
+  previewPressStartedOnBackdrop = e.target === previewModalEl
+})
+previewModalEl.addEventListener('click', (e) => {
+  if (e.target === previewModalEl && previewPressStartedOnBackdrop) closePreview()
+})
+
+addPaneBtn.addEventListener('click', () => createPane())
+
+// --- Search ---
+
+advancedSearchBtn.addEventListener('click', () => {
+  const open = advancedSearchEl.classList.toggle('hidden') === false
+  advancedSearchBtn.classList.toggle('active', open)
+})
+
+function updateSearchFields() {
+  state.searchFields = [
+    searchFieldNameCheckbox.checked && 'name',
+    searchFieldFolderCheckbox.checked && 'folder',
+    searchFieldTagCheckbox.checked && 'tag',
+  ].filter(Boolean)
+  localStorage.setItem('searchFields', JSON.stringify(state.searchFields))
+  refreshList()
+}
+searchFieldNameCheckbox.addEventListener('change', updateSearchFields)
+searchFieldFolderCheckbox.addEventListener('change', updateSearchFields)
+searchFieldTagCheckbox.addEventListener('change', updateSearchFields)
+
+const savedSearchFields = readJsonSetting('searchFields', null)
+if (savedSearchFields) {
+  state.searchFields = savedSearchFields
+  searchFieldNameCheckbox.checked = savedSearchFields.includes('name')
+  searchFieldFolderCheckbox.checked = savedSearchFields.includes('folder')
+  searchFieldTagCheckbox.checked = savedSearchFields.includes('tag')
+}
+
+let searchTimeout
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimeout)
+  searchTimeout = setTimeout(() => {
+    state.search = searchInput.value.trim()
+    refreshList()
+  }, 200)
+})
+
+// --- Keyboard shortcuts ---
+
+document.addEventListener('keydown', (event) => {
+  const mod = event.ctrlKey || event.metaKey
+  if (!mod || event.altKey) return
+  const key = event.key.toLowerCase()
+  if (key === 's') {
+    event.preventDefault()
+    if (!previewModalEl.classList.contains('hidden')) {
+      savePreview()
+      return
+    }
+    const pane = panes.includes(lastFocusedPane) ? lastFocusedPane : panes[0]
+    if (pane) savePane(pane)
+  } else if (key === 'b') {
+    event.preventDefault()
+    setSidebarCollapsed(!appEl.classList.contains('sidebar-collapsed'))
+  } else if (key === 'k' || (key === 'f' && event.shiftKey)) {
+    event.preventDefault()
+    setSidebarCollapsed(false)
+    searchInput.focus()
+    searchInput.select()
+  }
+})
+
+// --- Start-up ---
+
+hydrateIcons(document)
+document.documentElement.lang = lang
+langLabel.textContent = lang === 'tr' ? 'Türkçe' : 'English'
+applyI18n(document)
+applyTheme()
+
+createGroup()
+createPane()
+createPane()
+refreshFilters()
+refreshList()
+
+const openIds = new URLSearchParams(location.search).getAll('open')
+if (openIds.length) {
+  while (panes.length < openIds.length) {
+    createPane()
+  }
+  openIds.forEach((id, index) => {
+    openDocInPane(panes[index], id)
+  })
+}
