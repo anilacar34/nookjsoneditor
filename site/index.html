@@ -43,7 +43,7 @@
           <span data-i18n="hero.source">Source code</span>
         </a>
       </div>
-      <p class="hint" data-i18n="hero.hint">Free and open source · Builds for Linux, Windows and macOS soon · No account</p>
+      <p class="hint" data-i18n="hero.hint">Free and open source · Linux, Windows and macOS · No account</p>
     </div>
 
     <div class="shot">
@@ -127,25 +127,31 @@
     <section id="download">
       <p class="kicker" data-i18n="dl.kicker">Download</p>
       <h2 data-i18n="dl.title">Free, for your desktop.</h2>
-      <p class="sub" data-i18n="dl.sub">One file, nothing to install alongside it. Updating keeps your data: it lives in your user folder, not in the app.</p>
+      <p class="sub" data-i18n-html="dl.sub">With <a href="https://nodejs.org">Node.js</a> installed, get the source and run <code>npm install</code>, then <code>npm run dist</code>. You get the package for the system you are on. Updating keeps your data: it lives in your user folder, not in the app.</p>
       <div class="dl">
         <div class="card" data-os="linux">
-          <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Linux <span class="badge" data-i18n="soon">Soon</span></div>
-          <p data-i18n="dl.linux">An AppImage is on the way. Until then, you can build it yourself from the source on GitHub.</p>
+          <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Linux</div>
+          <p data-i18n="dl.linux">Builds an AppImage: one file, nothing else to install.</p>
           <a class="btn" href="https://github.com/anilacar34/nookjsoneditor#building-from-source">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
             <span data-i18n="dl.build">Build from source</span>
           </a>
         </div>
         <div class="card" data-os="windows">
-          <div class="os"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.5v7H3Zm8.5-1.1L21 3v8.5h-9.5ZM3 12.5h7.5v7L3 18.5Zm8.5 0H21V21l-9.5-1.4Z"/></svg>Windows <span class="badge" data-i18n="soon">Soon</span></div>
-          <p data-i18n="dl.windows">An installer for Windows 10 and 11 is on the way.</p>
-          <a class="btn" aria-disabled="true"><span data-i18n="soon">Soon</span></a>
+          <div class="os"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.5v7H3Zm8.5-1.1L21 3v8.5h-9.5ZM3 12.5h7.5v7L3 18.5Zm8.5 0H21V21l-9.5-1.4Z"/></svg>Windows</div>
+          <p data-i18n="dl.windows">Builds an installer for Windows 10 and 11.</p>
+          <a class="btn" href="https://github.com/anilacar34/nookjsoneditor#building-from-source">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            <span data-i18n="dl.build">Build from source</span>
+          </a>
         </div>
         <div class="card" data-os="mac">
-          <div class="os"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.8-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.4-3.9ZM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>macOS <span class="badge" data-i18n="soon">Soon</span></div>
-          <p data-i18n="dl.mac">A signed build for Apple silicon and Intel is on the way.</p>
-          <a class="btn" aria-disabled="true"><span data-i18n="soon">Soon</span></a>
+          <div class="os"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.8-3.2-.8-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.3 1.2 9.7.8 1.2 1.8 2.5 3 2.4 1.2 0 1.7-.8 3.1-.8s1.9.8 3.2.8c1.3 0 2.1-1.2 2.9-2.4.9-1.3 1.3-2.6 1.3-2.7 0 0-2.5-1-2.4-3.9ZM14 5.5c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.8-1 2.9 1 .1 2.1-.6 2.8-1.4Z"/></svg>macOS</div>
+          <p data-i18n="dl.mac">Builds a disk image for your Mac.</p>
+          <a class="btn" href="https://github.com/anilacar34/nookjsoneditor#building-from-source">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.3 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"/></svg>
+            <span data-i18n="dl.build">Build from source</span>
+          </a>
         </div>
       </div>
     </section>
@@ -178,7 +184,7 @@ window.I18N = {
   'hero.title1': 'JSON’larına', 'hero.title2': 'bir <em>köşe</em> aç.',
   'hero.lead': 'Sürekli geçici dosyalara yapıştırdığın JSON’lar için bir masaüstü yuvası: klasörler, etiketler, arama, yan yana editörler ve aralarında gerçek bir karşılaştırma. Her şey bilgisayarındaki tek bir dosyada kalır.',
   'hero.download': 'Ücretsiz indir', 'hero.source': 'Kaynak kodu',
-  'hero.hint': 'Ücretsiz ve açık kaynak · Linux, Windows ve macOS sürümleri yakında · Hesap gerekmez',
+  'hero.hint': 'Ücretsiz ve açık kaynak · Linux, Windows ve macOS · Hesap gerekmez',
   'features.kicker': 'Neler var', 'features.title': 'Daha az geçici dosya, kaybolmayan JSON’lar.',
   'features.sub': 'Config’ler, API yanıtları, test verileri, env dosyaları: dönüp dönüp baktığın JSON’ların kendi yeri olur ve kolayca bulunur.',
   'f1.t': 'Klasörler ve etiketler', 'f1.d': 'Dokümanların iç içe bir klasör ağacında. Birkaç etiket seç, ağaç bunlardan birini taşıyanlara insin; ada, klasöre ya da etikete göre ara, son açtıklarını Son açılanlar’da bul.',
@@ -192,11 +198,11 @@ window.I18N = {
   'work.kicker': 'Her gün kullanmak için', 'work.title': 'Gereken yerde hızlı.',
   'work.sub': 'Aramak için <kbd>Ctrl</kbd>+<kbd>K</kbd>, bulunduğun editörü kaydetmek için <kbd>Ctrl</kbd>+<kbd>S</kbd>, kenar çubuğunu kapatmak için <kbd>Ctrl</kbd>+<kbd>B</kbd>. Açmak için dosyaya çift tıkla ya da istediğin editörün üstüne sürükle. Türkçe ve İngilizce, anında değişir.',
   'dl.kicker': 'İndir', 'dl.title': 'Ücretsiz, masaüstün için.',
-  'dl.sub': 'Tek dosya, yanında kurulacak başka bir şey yok. Güncellemek verini silmez: veriler uygulamada değil, kullanıcı klasöründe durur.',
-  'dl.linux': 'AppImage yolda. O zamana kadar GitHub’daki kaynak koddan kendin derleyebilirsin.',
-  'dl.build': 'Kaynaktan derle', 'soon': 'Yakında',
-  'dl.windows': 'Windows 10 ve 11 için kurulum dosyası yolda.',
-  'dl.mac': 'Apple silicon ve Intel için imzalı sürüm yolda.',
+  'dl.sub': '<a href="https://nodejs.org">Node.js</a> kuruluysa kaynak kodu al, <code>npm install</code> ve ardından <code>npm run dist</code> çalıştır. Hangi sistemdeysen onun paketi çıkar. Güncellemek verini silmez: veriler uygulamada değil, kullanıcı klasöründe durur.',
+  'dl.linux': 'AppImage üretir: tek dosya, kurulum istemez.',
+  'dl.build': 'Kaynaktan derle',
+  'dl.windows': 'Windows 10 ve 11 için kurulum dosyası üretir.',
+  'dl.mac': 'Mac’in için disk imajı üretir.',
 }}
 </script>
 <script src="/lang.js"></script>

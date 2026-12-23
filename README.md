@@ -35,7 +35,7 @@
 
 ## Download
 
-Ready-made builds for Linux, Windows and macOS are coming. Until then, build it yourself:
+Build it yourself on Linux, Windows or macOS:
 see [Building from source](#building-from-source) below.
 
 ## Where your data lives
@@ -57,10 +57,12 @@ Needs Node.js and npm.
 ```bash
 npm install
 npm start          # run the app
-npm run dist       # build the AppImage into dist/
+npm run dist       # build the package for your system into dist/
 ```
 
-`./build.sh` does the same build inside Docker, with nothing but Docker on the host.
+`npm run dist` makes an AppImage on Linux, an installer on Windows and a disk image on macOS.
+
+On Linux, `./build.sh` does the same build inside Docker, with nothing but Docker on the host.
 
 **How it is put together:** Electron with a small Express server on
 `127.0.0.1` that serves both the UI and a JSON API, and `node:sqlite` for
