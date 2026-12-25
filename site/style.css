@@ -101,3 +101,13 @@ footer .sp { margin-left: auto; }
 .doc p, .doc li { color: var(--fg); }
 .doc ul { padding-left: 20px; }
 [data-lang-block][hidden] { display: none; }
+
+/* Theme picker under the hero: picking one repaints the whole page */
+.try { margin: 20px 0 0; text-align: center; }
+.try p { margin: 0; font-weight: 700; font-size: 18px; }
+.try .swatches { justify-content: center; margin-top: 14px; }
+.try + .shot { margin-top: 30px; }
+@media (max-width: 760px) { .try .swatches { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 10px -20px 0; padding: 4px 20px 10px; } .try .sw { flex: none; } }
+button.sw { color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+button.sw:hover, .sw[aria-pressed="true"] { border-color: var(--accent); }
+.sw[aria-pressed="true"] { background: var(--accent-soft); }

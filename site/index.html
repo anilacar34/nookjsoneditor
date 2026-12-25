@@ -13,7 +13,7 @@
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="icon" type="image/png" href="/img/icon32.png">
 <link rel="apple-touch-icon" href="/img/icon180.png">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=4">
 </head>
 <body>
 <div class="wrap">
@@ -46,11 +46,16 @@
       <p class="hint" data-i18n="hero.hint">Free and open source · Linux, Windows and macOS · No account</p>
     </div>
 
+    <div class="try">
+      <p id="try-title" data-i18n="themes.title">Pick a theme and see the whole page change.</p>
+      <div class="swatches" id="swatches" role="group" aria-labelledby="try-title"></div>
+    </div>
+
     <div class="shot">
       <div class="bar"><i></i><i></i><i></i></div>
       <picture>
-        <source srcset="/img/app-dark.webp?v=3" media="(prefers-color-scheme: dark)">
-        <img src="/img/app-light.webp?v=3" width="1440" height="860" alt="nookjson with the folder tree filtered by two tags and two documents open side by side">
+        <source id="dark" srcset="/img/app-dark.webp?v=3" media="(prefers-color-scheme: dark)">
+        <img id="shot" src="/img/app-light.webp?v=3" width="1440" height="860" alt="nookjson with the folder tree filtered by two tags and two documents open side by side">
       </picture>
     </div>
 
@@ -89,18 +94,6 @@
           <h3 data-i18n="f6.t">Yours, offline</h3>
           <p data-i18n="f6.d">One SQLite file on your disk. No account, no server, no telemetry — nothing leaves the machine.</p>
         </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="split">
-        <div>
-          <p class="kicker" data-i18n="themes.kicker">Fifteen themes</p>
-          <h2 data-i18n="themes.title">Make it feel like your editor.</h2>
-          <p class="sub" data-i18n="themes.sub">Six light and nine dark palettes, or follow your system. The JSON editor, the diff and every button follow along. Hover a theme to preview it before you pick.</p>
-          <div class="swatches" id="swatches"></div>
-        </div>
-        <img class="themes-img" src="/img/themes.webp" width="374" height="572" alt="The theme picker with Paper, Nook, Mint, Graphite, Walnut, Nord, Dracula and more" loading="lazy">
       </div>
     </section>
 
@@ -168,15 +161,54 @@
 </div>
 
 <script>
+// The app's own palettes (renderer/themes.js): id, name, mode, bg, surface, border, text, muted, accent, accent text, key, string, number
 const THEMES = [
-  ['Paper', '#ffffff', '#2f6fde'], ['Nook', '#fffcf7', '#e0682a'], ['Mint', '#fbfefc', '#11865b'],
-  ['Solarized Light', '#fdf6e3', '#268bd2'], ['Latte', '#eff1f5', '#8839ef'], ['Dawn', '#faf4ed', '#d7827e'],
-  ['Graphite', '#17191e', '#5b9cff'], ['Walnut', '#1f1a16', '#f0913f'], ['Midnight', '#1a1b26', '#7aa2f7'],
-  ['Nord', '#2e3440', '#88c0d0'], ['Dracula', '#282a36', '#bd93f9'], ['Solarized Dark', '#002b36', '#268bd2'],
-  ['Gruvbox', '#282828', '#fabd2f'], ['Mocha', '#1e1e2e', '#cba6f7'], ['OLED', '#000000', '#4cc2ff'],
+  ['light', 'Paper', 'light', '#ffffff', '#f5f6f8', '#e2e5ea', '#1c2026', '#646c78', '#2f6fde', '#ffffff', '#2a5bb8', '#a1461f', '#0f7b6c'],
+  ['nook', 'Nook', 'light', '#fffcf7', '#f7efe4', '#eadfcf', '#3a2f25', '#8a7664', '#e0682a', '#ffffff', '#9a4a14', '#4f7a2b', '#b4561a'],
+  ['mint', 'Mint', 'light', '#fbfefc', '#eef6f1', '#d5e7dc', '#1b3328', '#5f7b6c', '#11865b', '#ffffff', '#0e6c79', '#9a5b12', '#11865b'],
+  ['solarized-light', 'Solarized Light', 'light', '#fdf6e3', '#f2ebd6', '#e1d9c1', '#3d4f55', '#7d8d8f', '#268bd2', '#ffffff', '#268bd2', '#2aa198', '#d33682'],
+  ['latte', 'Latte', 'light', '#eff1f5', '#e6e9ef', '#ccd0da', '#4c4f69', '#6c6f85', '#8839ef', '#ffffff', '#1e66f5', '#40a02b', '#fe640b'],
+  ['dawn', 'Dawn', 'light', '#faf4ed', '#f2e9e1', '#e4dcd6', '#575279', '#797593', '#d7827e', '#ffffff', '#286983', '#ea9d34', '#d7827e'],
+  ['dark', 'Graphite', 'dark', '#17191e', '#1e2127', '#2d3139', '#e3e6eb', '#8d95a1', '#5b9cff', '#0f1115', '#8cc4ff', '#e6a676', '#a5d6a7'],
+  ['walnut', 'Walnut', 'dark', '#1f1a16', '#27211b', '#3a3129', '#efe6da', '#a8978a', '#f0913f', '#1f1a16', '#f2b36d', '#a9c97a', '#e9876b'],
+  ['midnight', 'Midnight', 'dark', '#1a1b26', '#16161e', '#292e42', '#c0caf5', '#7f87ad', '#7aa2f7', '#16161e', '#7dcfff', '#9ece6a', '#ff9e64'],
+  ['nord', 'Nord', 'dark', '#2e3440', '#292e39', '#3b4252', '#e5e9f0', '#9aa3b5', '#88c0d0', '#2e3440', '#8fbcbb', '#a3be8c', '#b48ead'],
+  ['dracula', 'Dracula', 'dark', '#282a36', '#21222c', '#343746', '#f8f8f2', '#9aa0c0', '#bd93f9', '#21222c', '#8be9fd', '#f1fa8c', '#bd93f9'],
+  ['solarized-dark', 'Solarized Dark', 'dark', '#002b36', '#00232c', '#0d4351', '#c5d1d1', '#7b9199', '#268bd2', '#ffffff', '#268bd2', '#2aa198', '#d33682'],
+  ['gruvbox', 'Gruvbox', 'dark', '#282828', '#1d2021', '#3c3836', '#ebdbb2', '#a89984', '#fabd2f', '#282828', '#83a598', '#b8bb26', '#d3869b'],
+  ['mocha', 'Mocha', 'dark', '#1e1e2e', '#181825', '#313244', '#cdd6f4', '#9399b2', '#cba6f7', '#1e1e2e', '#89b4fa', '#a6e3a1', '#fab387'],
+  ['oled', 'OLED', 'dark', '#000000', '#0b0b0c', '#222326', '#e8e8e8', '#8a8a8f', '#4cc2ff', '#000000', '#79c8ff', '#ffb86b', '#8be59b'],
 ]
-document.getElementById('swatches').innerHTML = THEMES.map(([name, bg, accent]) =>
-  `<span class="sw"><i style="background:linear-gradient(135deg,${bg} 50%,${accent} 50%)"></i>${name}</span>`).join('')
+const VARS = ['bg', 'surface', 'line', 'fg', 'muted', 'accent', 'accent-fg', 'key', 'str', 'num']
+const root = document.documentElement, swatches = document.getElementById('swatches'), dark = document.getElementById('dark'), shot = document.getElementById('shot')
+let theme = null
+try { theme = localStorage.getItem('theme') } catch {}
+swatches.innerHTML = THEMES.map(([id, name, , bg, , , , , accent]) =>
+  `<button type="button" class="sw" data-theme="${id}"><i style="background:linear-gradient(135deg,${bg} 50%,${accent} 50%)"></i>${name}</button>`).join('')
+// The app itself in the chosen theme; swapped once loaded, and only if it is still the chosen one
+function show(id) {
+  const next = new Image(), done = () => { if (id === theme) { dark.media = 'not all'; shot.src = next.src } }
+  next.src = `/img/themes/${id}.webp`
+  next.decode().then(done, () => {})
+}
+function paint() {
+  for (const b of swatches.children) b.setAttribute('aria-pressed', b.dataset.theme === theme)
+  const t = THEMES.find(x => x[0] === theme)
+  if (!t) return
+  VARS.forEach((v, i) => root.style.setProperty('--' + v, t[i + 3]))
+  root.style.setProperty('--sunken', `color-mix(in srgb, ${t[6]} 6%, ${t[4]})`)
+  root.style.setProperty('--accent-soft', `color-mix(in srgb, ${t[8]} 18%, ${t[3]})`)
+  root.style.colorScheme = t[2]
+  show(theme)
+}
+swatches.addEventListener('click', e => {
+  const b = e.target.closest('[data-theme]')
+  if (!b) return
+  theme = b.dataset.theme
+  try { localStorage.setItem('theme', theme) } catch {}
+  paint()
+})
+paint()
 
 window.I18N = {
   title: { en: 'A desktop home for your JSON · nookjson', tr: 'JSON’ların için bir masaüstü yuvası · nookjson' },
@@ -193,8 +225,7 @@ window.I18N = {
   'f4.t': 'Metin, ağaç ve tablo', 'f4.d': 'Aynı belgenin üç görünümü; doğrulama, biçimlendirme, sıralama ve filtreleme yerleşik.',
   'f5.t': 'Yedekle ve geri yükle', 'f5.d': 'Tek tek .json dosyaları ekle, bir belgeyi ya da tüm depoyu dışa aktar, kategori kategori geri yükle.',
   'f6.t': 'Senin, çevrimdışı', 'f6.d': 'Diskinde tek bir SQLite dosyası. Hesap yok, sunucu yok, telemetri yok — hiçbir şey bilgisayardan çıkmaz.',
-  'themes.kicker': 'On beş tema', 'themes.title': 'Kendi editörün gibi hissettirsin.',
-  'themes.sub': 'Altı açık ve dokuz koyu palet, ya da sistemi takip et. JSON editörü, karşılaştırma ekranı ve tüm butonlar temaya uyar. Seçmeden önce üzerine gelip önizle.',
+  'themes.title': 'Bir tema seç, bütün sayfa değişsin.',
   'work.kicker': 'Her gün kullanmak için', 'work.title': 'Gereken yerde hızlı.',
   'work.sub': 'Aramak için <kbd>Ctrl</kbd>+<kbd>K</kbd>, bulunduğun editörü kaydetmek için <kbd>Ctrl</kbd>+<kbd>S</kbd>, kenar çubuğunu kapatmak için <kbd>Ctrl</kbd>+<kbd>B</kbd>. Açmak için dosyaya çift tıkla ya da istediğin editörün üstüne sürükle. Türkçe ve İngilizce, anında değişir.',
   'dl.kicker': 'İndir', 'dl.title': 'Ücretsiz, masaüstün için.',
