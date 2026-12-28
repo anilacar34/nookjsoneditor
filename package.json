@@ -1,0 +1,59 @@
+{
+  "name": "nookjson",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted JSON document storage and editor, as a desktop app",
+  "desktopName": "nookjson.desktop",
+  "author": "acacar",
+  "main": "main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --publish never",
+    "smoke": "node build/smoke.mjs"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "electron": "^43.4.1",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.acacar.nookjson",
+    "productName": "nookjson",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main/**/*",
+      "renderer/**/*",
+      "build/icon.png",
+      "package.json"
+    ],
+    "publish": null,
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development",
+      "icon": "build/icons",
+      "artifactName": "nookjson-linux-x64.${ext}",
+      "syncDesktopName": true
+    },
+    "win": {
+      "target": "nsis",
+      "artifactName": "nookjson-windows-x64.${ext}",
+      "icon": "build/icons/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "artifactName": "nookjson-macos.${ext}",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "category": "public.app-category.developer-tools"
+    }
+  }
+}

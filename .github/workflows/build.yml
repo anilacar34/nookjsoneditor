@@ -1,0 +1,47 @@
+# Builds nookjson and really starts it on Linux, Windows and macOS. A v* tag also publishes the files as a release.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore: ["site/**", "docs/**", "*.md"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux, os: ubuntu-22.04, args: "--linux AppImage --x64", run: "xvfb-run -a", program: dist/nookjson-linux-x64.AppImage, file: dist/nookjson-linux-x64.AppImage }
+          - { name: windows, os: windows-latest, args: "--win nsis --x64", program: dist/win-unpacked/nookjson.exe, file: dist/nookjson-windows-x64.exe }
+          # One disk image for both kinds of Mac; Apple silicon machines are often not available.
+          - { name: macos, os: macos-26-intel, args: "--mac dmg --universal", program: dist/mac-universal/nookjson.app/Contents/MacOS/nookjson, file: dist/nookjson-macos.dmg }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npx --no-install electron-builder ${{ matrix.args }} --publish never
+      - run: ${{ matrix.run }} node build/smoke.mjs ${{ matrix.program }}
+        env: { APPIMAGE_EXTRACT_AND_RUN: "1" }
+      - if: matrix.name == 'macos'
+        run: codesign --verify --deep --strict dist/mac-universal/nookjson.app && lipo -archs dist/mac-universal/nookjson.app/Contents/MacOS/nookjson
+      - uses: actions/upload-artifact@v7
+        with: { name: "${{ matrix.name }}", path: "${{ matrix.file }}", if-no-files-found: error }
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: out, merge-multiple: true }
+      - run: cd out && sha256sum * > SHA256SUMS && { gh release upload "$GITHUB_REF_NAME" * --clobber --repo "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "nookjson $GITHUB_REF_NAME" --generate-notes; }
+        env: { GH_TOKEN: "${{ github.token }}" }
